@@ -170,7 +170,7 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
 .fields .full { grid-column: 1 / -1; }
 
 /* bottom bar */
-.tabs { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--bar); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-top: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)); }
+.tabs { display: grid; grid-template-columns: repeat(6, 1fr); background: var(--bar); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-top: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)); }
 .tabs button { font: inherit; font-size: 11px; border: 0; background: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 0; cursor: pointer; }
 .tabs svg { width: 24px; height: 24px; }
 .tabs button[aria-current="page"] { color: var(--accent); font-weight: 600; }
@@ -240,6 +240,26 @@ body { font-feature-settings: "kern", "liga"; -webkit-text-size-adjust: 100%; }
 .pl input { width: 20px; height: 20px; flex: none; }
 .pl small { color: var(--muted); }
 .pl.dis { opacity: .6; }
+.chat { padding: 0; overflow: hidden; }
+.chead { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.chead span:last-child { color: var(--muted); }
+.clist { height: min(52vh, 420px); overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); }
+.cm { max-width: 86%; align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.cm.mine { align-self: flex-end; background: var(--me-bg); border-color: transparent; color: var(--me); }
+.cm .ch { display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--muted); }
+.cm .ch b { color: var(--ink); font-weight: 600; }
+.cm.mine .ch b { color: var(--me); }
+.cm .flag { margin-inline-start: auto; font: inherit; font-size: 11px; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 2px; }
+.cempty { margin: auto; color: var(--muted); font-size: 13px; text-align: center; }
+.cform { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); align-items: flex-end; }
+.cform textarea { flex: 1; min-width: 0; font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; resize: none; }
+.cform .btn { width: auto; padding-inline: 18px; }
+.ccount { padding: 0 12px 10px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+.cerr { padding: 6px 12px; font-size: 12.5px; color: var(--danger); min-height: 0; }
+.cerr:empty { display: none; }
+.cnote { font-size: 12px; color: var(--muted); margin: 8px 2px; }
+.cnote button { font: inherit; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; padding: 0; }
+.plist2 { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--ink); }
 .plist { display: flex; flex-direction: column; }
 .used { opacity: .55; }
 .btn:disabled { opacity: .6; cursor: default; }
@@ -270,6 +290,7 @@ textarea.log { width: 100%; direction: ltr; text-align: left; font-family: ui-mo
     <button type="button" data-tab="day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>روز</button>
     <button type="button" data-tab="lms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11.3v4.4c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4.4M21.5 9v5"/></svg>درس‌ها</button>
     <button type="button" data-tab="books"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7h6"/></svg>کتاب‌ها</button>
+    <button type="button" data-tab="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.5 8.5h7M8.5 11.5h4"/></svg>چت</button>
     <button type="button" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>تنظیمات</button>
   </nav>
 </div>
@@ -393,10 +414,10 @@ const PLACES = [
 ];
 const DEFAULT_ON = ['28-14', '28-23', '28-1', '28-2', '60-25', '62-27'];
 
-let state = { connected: false, lastSync: 0, imports: [], personal: [], meals: JSON.parse(JSON.stringify(DEFAULT_MEALS)), week: 0, places: DEFAULT_ON.slice(), log: [], theme: 'system', lib: { connected: false, lastSync: 0, books: [], renew: {} }, lms: { connected: false, lastSync: 0, items: [], courses: [] }, notes: {}, noteSeq: 0, auto: { food: false, lib: false, lms: true }, credUser: {} };
+let state = { connected: false, lastSync: 0, imports: [], personal: [], meals: JSON.parse(JSON.stringify(DEFAULT_MEALS)), week: 0, places: DEFAULT_ON.slice(), log: [], theme: 'system', lib: { connected: false, lastSync: 0, books: [], renew: {} }, lms: { connected: false, lastSync: 0, items: [], courses: [] }, notes: {}, noteSeq: 0, auto: { food: false, lib: false, lms: true }, credUser: {}, chat: { consent: false, token: '', nick: '' } };
 try {
   const raw = NATIVE ? Native.getState() : localStorage.getItem(KEY);
-  if (raw) { const s = JSON.parse(raw); if (s && s.personal && s.meals) state = Object.assign(state, s); if (!state.lib || !Array.isArray(state.lib.books)) state.lib = { connected: false, lastSync: 0, books: [], renew: {} }; if (!state.lms || !Array.isArray(state.lms.items)) state.lms = { connected: false, lastSync: 0, items: [], courses: [] }; if (!state.notes || typeof state.notes !== 'object') state.notes = {}; if (!state.noteSeq) state.noteSeq = 0; if (!state.auto || typeof state.auto !== 'object') state.auto = { food: false, lib: false, lms: true }; if (!state.credUser || typeof state.credUser !== 'object') state.credUser = {}; }
+  if (raw) { const s = JSON.parse(raw); if (s && s.personal && s.meals) state = Object.assign(state, s); if (!state.lib || !Array.isArray(state.lib.books)) state.lib = { connected: false, lastSync: 0, books: [], renew: {} }; if (!state.lms || !Array.isArray(state.lms.items)) state.lms = { connected: false, lastSync: 0, items: [], courses: [] }; if (!state.notes || typeof state.notes !== 'object') state.notes = {}; if (!state.noteSeq) state.noteSeq = 0; if (!state.auto || typeof state.auto !== 'object') state.auto = { food: false, lib: false, lms: true }; if (!state.credUser || typeof state.credUser !== 'object') state.credUser = {}; if (!state.chat || typeof state.chat !== 'object') state.chat = { consent: false, token: '', nick: '' }; }
 } catch (e) {}
 function save() { try { const s = JSON.stringify(state); if (NATIVE) Native.setState(s); else localStorage.setItem(KEY, s); } catch (e) {} }
 function addLog(msg) {
@@ -735,6 +756,165 @@ function viewLms() {
     clsCard;
 }
 
+
+// ---------------------------------------------------------------- chat (anonymous, talks only to our own small server)
+const CHAT_URL = window.__CHAT_URL || 'https://aut-week-chat.sam-smit-1998.workers.dev';
+const chatUnlocked = () => !!(state.connected && state.lastSync);
+let chatMsgs = [], chatMe = null, chatWs = null, chatPollT = null, chatPing = null, chatErr = '', chatBusy = false, chatReady = false, chatFails = 0, chatRetry = null, chatOn = false, chatDraft = '', chatSeen = false;
+const CHAT_ERR = {
+  network: 'اتصال به سرور چت برقرار نشد. اینترنت را بررسی کنید.', unauthorized: 'شناسهٔ این دستگاه در سرور پیدا نشد. دوباره وصل می‌شویم.', banned: 'دسترسی این دستگاه به چت بسته شده است.',
+  need_nick: 'اول یک نام مستعار انتخاب کنید.', bad_nick: 'نام مستعار باید ۲ تا ۲۰ حرف یا عدد باشد (فقط عدد نباشد).', reserved_nick: 'این نام مجاز نیست.', nick_taken: 'این نام مستعار را کسی دیگر برداشته است.',
+  empty: 'پیام خالی است.', too_long: 'پیام بیشتر از ۱۰۰ نویسه است.', no_links: 'فرستادن لینک و آیدی مجاز نیست.', slow_down: 'کمی صبر کنید و دوباره بفرستید.', quota: 'سهمیهٔ امروز شما کم است. فردا دوباره تازه می‌شود.',
+  too_many_registrations: 'از این شبکه امروز ثبت‌نام زیادی شده است. بعداً دوباره امتحان کنید.', server: 'خطای سرور. کمی بعد دوباره امتحان کنید.'
+};
+const chatText = code => CHAT_ERR[code] || 'خطا: ' + code;
+function chatOsInfo() {
+  const ua = navigator.userAgent || '';
+  let m = /Android (\d+)/.exec(ua); if (m) return { platform: WEB ? 'web' : 'android', os: 'Android ' + m[1] };
+  m = /OS (\d+)[_.]/.exec(ua); if (/iPhone|iPad|iPod/.test(ua) && m) return { platform: WEB ? 'web' : 'ios', os: 'iOS ' + m[1] };
+  return { platform: WEB ? 'web' : 'android', os: 'other' };
+}
+async function chatApi(path, method, body, noAuth) {
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const to = ctl ? setTimeout(() => ctl.abort(), 12000) : null;
+  try {
+    const h = { 'content-type': 'application/json' };
+    if (!noAuth && state.chat.token) h.authorization = 'Bearer ' + state.chat.token;
+    const r = await fetch(CHAT_URL + path, { method: method || 'GET', headers: h, body: body ? JSON.stringify(body) : undefined, signal: ctl ? ctl.signal : undefined });
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    return { ok: r.ok, status: r.status, body: j };
+  } catch (e) { return { ok: false, status: 0, body: { error: 'network' } }; } finally { if (to) clearTimeout(to); }
+}
+function chatLostToken() { state.chat.token = ''; state.chat.nick = ''; chatMe = null; chatReady = false; save(); }
+async function chatEnsure() {
+  if (state.chat.token) return true;
+  const info = chatOsInfo(); let app = ''; try { app = NATIVE ? String(Native.version()) : ''; } catch (e) {}
+  const r = await chatApi('/v1/register', 'POST', { platform: info.platform, os: info.os, app: app || (WEB ? 'web' : '') }, true);
+  if (!r.ok) { chatErr = chatText(r.body.error); return false; }
+  state.chat.token = r.body.token; chatMe = r.body.me; save(); return true;
+}
+function chatMerge(list) {
+  const have = new Set(chatMsgs.map(m => m.id));
+  list.forEach(m => { if (!have.has(m.id)) chatMsgs.push(m); });
+  chatMsgs.sort((a, b) => a.id - b.id);
+  const cut = Date.now() - 24 * 3600 * 1000; chatMsgs = chatMsgs.filter(m => m.ts > cut).slice(-300);
+}
+function chatStop() {
+  chatOn = false; clearTimeout(chatRetry); clearInterval(chatPing); clearTimeout(chatPollT); chatPollT = null;
+  if (chatWs) { try { chatWs.onclose = null; chatWs.close(); } catch (e) {} } chatWs = null; chatReady = false;
+}
+async function chatStart() {
+  if (chatOn || !chatUnlocked() || !state.chat.consent || tab !== 'chat') return;
+  chatOn = true; chatFails = 0; chatErr = '';
+  if (!(await chatEnsure())) { chatOn = false; chatPaint(); return; }
+  chatPaint();
+  chatConnect();
+}
+function chatConnect() {
+  if (!chatOn) return;
+  if (typeof WebSocket !== 'function' || chatFails >= 2) { chatPoll(); return; }
+  let ws;
+  try { ws = new WebSocket(CHAT_URL.replace(/^http/, 'ws') + '/v1/ws'); } catch (e) { chatFails++; chatConnect(); return; }
+  chatWs = ws; let opened = false;
+  ws.onopen = () => { opened = true; ws.send(JSON.stringify({ t: 'auth', token: state.chat.token, since: 0 })); };
+  ws.onmessage = ev => {
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m.t === 'ready') { chatFails = 0; chatReady = true; chatMe = m.me; chatMsgs = []; chatMerge(m.messages || []); chatErr = ''; clearInterval(chatPing); chatPing = setInterval(() => { try { ws.send('{"t":"ping"}'); } catch (e) {} }, 30000); chatPaint(); }
+    else if (m.t === 'msg') { chatMerge([m.m]); chatDraw(true); }
+    else if (m.t === 'me') { chatMe = m.me; chatQuotaPaint(); }
+    else if (m.t === 'error') { chatHandleErr(m); }
+  };
+  ws.onclose = () => {
+    chatReady = false; clearInterval(chatPing);
+    if (!chatOn || chatWs !== ws) return;
+    if (!opened) chatFails++;
+    chatRetry = setTimeout(chatConnect, opened ? 1500 : 3000);
+  };
+  ws.onerror = () => {};
+}
+async function chatPoll() {
+  if (!chatOn) return;
+  const last = chatMsgs.length ? chatMsgs[chatMsgs.length - 1].id : 0;
+  const r = await chatApi('/v1/messages?since=' + last, 'GET');
+  if (!chatOn) return;
+  if (r.ok) { chatMe = r.body.me; chatReady = true; chatErr = ''; chatMerge(r.body.messages || []); chatPaint(); }
+  else chatHandleErr(r.body);
+  clearTimeout(chatPollT); chatPollT = setTimeout(chatPoll, 15000);
+}
+function chatHandleErr(m) {
+  const code = m.error || m.code;
+  if (code === 'unauthorized') { chatStop(); chatLostToken(); chatErr = chatText(code); chatPaint(); setTimeout(() => { if (tab === 'chat') chatStart(); }, 600); return; }
+  if (code === 'banned') { chatStop(); chatErr = chatText(code); chatPaint(); return; }
+  chatErr = code === 'quota' ? chatText(code) + (m.remaining != null ? ' (باقی‌مانده: ' + faDigits(String(m.remaining)) + ')' : '') : chatText(code);
+  const e = $('chatErr'); if (e) e.textContent = chatErr;
+}
+async function chatSend() {
+  const ta = $('chatInput'); if (!ta || chatBusy) return;
+  const text = ta.value.trim(); if (!text) return;
+  chatBusy = true; chatErr = '';
+  if (chatWs && chatReady && chatWs.readyState === 1) {
+    try { chatWs.send(JSON.stringify({ t: 'send', text })); ta.value = ''; chatDraft = ''; chatCountPaint(); } catch (e) { chatErr = chatText('network'); }
+  } else {
+    const r = await chatApi('/v1/messages', 'POST', { text });
+    if (r.ok) { chatMe = r.body.me; chatMerge([r.body.message]); ta.value = ''; chatDraft = ''; } else chatHandleErr(r.body);
+    chatDraw(true); chatCountPaint();
+  }
+  chatBusy = false; const e = $('chatErr'); if (e) e.textContent = chatErr; chatQuotaPaint();
+}
+async function chatSetNick() {
+  const inp = $('nickInput'); if (!inp) return;
+  const r = await chatApi('/v1/nick', 'POST', { nick: inp.value });
+  if (r.ok) { chatMe = r.body.me; state.chat.nick = chatMe.nick; chatErr = ''; save(); chatPaint(); if (!chatWs && !chatPollT) chatConnect(); }
+  else { chatErr = chatText(r.body.error); const e = $('chatErr'); if (e) e.textContent = chatErr; }
+}
+async function chatReport(id) {
+  const r = await chatApi('/v1/report', 'POST', { id });
+  if (r.ok) { if (r.body.hidden) chatMsgs = chatMsgs.filter(m => m.id !== id); chatErr = ''; const e = $('chatErr'); if (e) { e.style.color = 'var(--ok)'; e.textContent = 'گزارش ثبت شد.'; setTimeout(() => { e.style.color = ''; e.textContent = ''; }, 2500); } chatDraw(false); }
+  else chatHandleErr(r.body);
+}
+async function chatForget() {
+  chatStop();
+  if (state.chat.token) await chatApi('/v1/forget', 'POST', {});
+  state.chat = { consent: false, token: '', nick: '' }; chatMe = null; chatMsgs = []; chatErr = ''; save(); render();
+}
+function chatPaint() { if (tab === 'chat' && $('main')) { const k = $('main').scrollTop; $('main').innerHTML = viewChat(); $('main').scrollTop = k; chatAfter(); } }
+function chatAfter() {
+  const ta = $('chatInput'); if (ta) { ta.value = chatDraft; }
+  chatDraw(true); chatCountPaint(); chatQuotaPaint();
+}
+function chatQuotaPaint() { const q = $('chatQuota'); if (q && chatMe) q.textContent = 'باقی‌مانده امروز: ' + faDigits(String(chatMe.remaining)) + ' از ' + faDigits(String(chatMe.limit)) + ' نویسه'; chatCountPaint(); }
+function chatCountPaint() {
+  const c = $('chatCount'), ta = $('chatInput'); if (!c || !ta) return;
+  chatDraft = ta.value; const n = [...ta.value].length, left = chatMe ? chatMe.remaining - n : 0;
+  c.innerHTML = '<span>' + faDigits(String(n)) + ' / ۱۰۰</span><span style="' + (left < 0 ? 'color:var(--danger)' : '') + '">' + (chatMe ? 'بعد از ارسال: ' + faDigits(String(left)) : '') + '</span>';
+  const b = $('chatSend'); if (b) b.disabled = !n || left < 0;
+}
+function chatDraw(stick) {
+  const l = $('chatList'); if (!l) return;
+  const near = l.scrollHeight - l.scrollTop - l.clientHeight < 80;
+  l.innerHTML = chatMsgs.length ? chatMsgs.map(m => {
+    const mine = chatMe && m.nick === chatMe.nick;
+    return '<div class="cm' + (mine ? ' mine' : '') + '"><div class="ch"><b>' + esc(m.nick) + '</b><span>' + faDigits(pf(new Date(m.ts), { hour: '2-digit', minute: '2-digit' }) || '') + '</span>' + (mine ? '' : '<button class="flag" type="button" data-chatreport="' + m.id + '" aria-label="گزارش پیام">گزارش</button>') + '</div><div>' + esc(m.text) + '</div></div>';
+  }).join('') : '<div class="cempty">هنوز پیامی نیست. اولین نفر باشید.<br>پیام‌ها ۲۴ ساعت بعد پاک می‌شوند.</div>';
+  if (stick && (near || chatMsgs.length < 3)) l.scrollTop = l.scrollHeight;
+}
+function viewChat() {
+  if (!chatUnlocked()) return '<section class="card sec"><h2>چت دانشجوها</h2><p>چت فقط برای دانشجوهای دانشگاه است و بعد از اولین به‌روزرسانی موفق سایت رزرو غذا باز می‌شود.</p><button class="btn" type="button" data-tab-go="settings">رفتن به تنظیمات</button></section>';
+  if (!state.chat.consent) return '<section class="card sec"><h2>قبل از ورود به چت</h2><ul class="plist2">' +
+    '<li>با یک <b>نام مستعار</b> حرف می‌زنید. نام، شمارهٔ دانشجویی و رمز شما هرگز به چت نمی‌رسد.</li>' +
+    '<li>سرور فقط این‌ها را نگه می‌دارد: یک شناسهٔ تصادفی دستگاه، نوع دستگاه (اندروید، آیفون یا وب)، نسخهٔ سیستم‌عامل و برنامه، زمان اولین و آخرین استفاده، و نام مستعار شما.</li>' +
+    '<li>هر پیام ۲۴ ساعت بعد پاک می‌شود. سازندهٔ برنامه از ابزار مدیریت فقط آمار کلی و فهرست همان اطلاعات فنی دستگاه‌ها را می‌بیند، نه متن پیام‌ها را.</li>' +
+    '<li>هر دستگاه روزی ۱۰۰ نویسه می‌تواند بنویسد. لینک و آیدی ممنوع است. پیام نامناسب را می‌توانید گزارش کنید؛ با سه گزارش پنهان می‌شود.</li>' +
+    '<li>رزروها و اطلاعات سایت‌های دانشگاه به چت فرستاده نمی‌شود. اطلاعات شخصی خودتان را در پیام ننویسید.</li>' +
+    '<li>هر وقت خواستید در تنظیمات «پاک کردن شناسهٔ چت» را بزنید تا دستگاه و پیام‌هایتان از سرور پاک شود.</li></ul>' +
+    '<button class="btn" type="button" data-chat="consent">می‌پذیرم و وارد می‌شوم</button></section>';
+  if (!state.chat.token || !chatMe) return '<section class="card sec"><h2>چت دانشجوها</h2><p id="chatStatus">' + (chatErr ? esc(chatErr) : 'در حال اتصال…') + '</p>' + (chatErr ? '<button class="btn" type="button" data-chat="retry">تلاش دوباره</button>' : '') + '</section>';
+  if (!chatMe.nick) return '<section class="card sec"><h2>نام مستعار</h2><p>این نام برای همه دیده می‌شود. می‌تواند هر چیزی باشد، به‌جز نام و شمارهٔ دانشجویی خودتان.</p>' +
+    '<input id="nickInput" maxlength="20" autocomplete="off" placeholder="مثلاً ستارهٔ شمالی" aria-label="نام مستعار"><div class="cerr" id="chatErr">' + esc(chatErr) + '</div><button class="btn" type="button" data-chat="nick">ثبت نام مستعار</button></section>';
+  return '<section class="card chat"><div class="chead"><span>شما: <b>' + esc(chatMe.nick) + '</b></span><span id="chatQuota"></span></div><div class="clist" id="chatList" role="log" aria-live="polite"></div><div class="cerr" id="chatErr">' + esc(chatErr) + '</div>' +
+    '<div class="cform"><textarea id="chatInput" rows="2" maxlength="100" placeholder="پیام شما (حداکثر ۱۰۰ نویسه)" aria-label="پیام"></textarea><button class="btn" id="chatSend" type="button" disabled>ارسال</button></div><div class="ccount" id="chatCount"></div></section>' +
+    '<p class="cnote">پیام‌ها ۲۴ ساعت بعد پاک می‌شوند. فقط با نام مستعار دیده می‌شوید.</p>';
+}
 const credCapable = () => NATIVE && !WEB && typeof Native.armCapture === 'function';
 function authBlock(k, on) {
   if (WEB || !NATIVE || !on) return '';
@@ -779,6 +959,7 @@ function viewSettings() {
     authBlock('lib', libOn()) + '<p>اپ فهرست کتاب‌های امانتی و مهلت بازگشت را می‌خواند. ورود کتابخانه جدا از ورود سایت رزرو است. هیچ تمدید یا رزروی انجام نمی‌شود.</p>' +
     '<button class="btn" type="button" data-act="liblogin">' + (WEB ? 'راهنمای اتصال به کتابخانه' : (libOn() ? 'ورود دوباره به کتابخانه' : 'ورود به کتابخانه')) + '</button>' +
     (libOn() ? '<button class="btn ghost" type="button" data-act="libsync">به‌روزرسانی کتاب‌ها</button><button class="btn danger" id="libLogout" type="button">' + (libLogoutArmed ? 'مطمئنید؟ دوباره بزنید' : 'خروج از کتابخانه و پاک کردن کتاب‌ها') + '</button>' : '') + '</section>' +
+    (state.chat && state.chat.token ? '<section class="card sec"><h2>چت</h2><p>نام مستعار: ' + esc(state.chat.nick || '—') + '. با «پاک کردن شناسهٔ چت»، این دستگاه و همهٔ پیام‌هایش از سرور پاک می‌شود.</p><button class="btn danger" type="button" data-chat="forget">پاک کردن شناسهٔ چت</button></section>' : '') +
     '<section class="card sec"><h2>ظاهر</h2><div class="seg seg3" role="group" aria-label="تم برنامه">' +
     [['system', 'سیستم'], ['light', 'روشن'], ['dark', 'تیره']].map(function (x) { return '<button type="button" data-theme-set="' + x[0] + '" aria-pressed="' + (state.theme === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></section>' +
     '<section class="card sec"><h2>مکان‌ها</h2><p>فقط مکان‌های انتخاب‌شده از سایت خوانده می‌شوند. هر مکان دو درخواست خواندن می‌فرستد.</p><div class="plist">' + places + '</div></section>' +
@@ -798,16 +979,17 @@ function viewSettings() {
 function render() {
   const { days } = weekInfo();
   $('app').dataset.platform = PLATFORM;
-  $('title').textContent = tab === 'week' ? 'برنامه هفتگی' : tab === 'day' ? DAYS[selDay] : tab === 'books' ? 'کتاب‌ها' : tab === 'lms' ? 'درس‌ها' : 'تنظیمات';
-  $('weekLabel').textContent = (tab === 'settings' || tab === 'books' || tab === 'lms') ? '' : (tab === 'day' ? pf(days[selDay], { day: 'numeric', month: 'long' }) : pf(days[0], { day: 'numeric', month: 'long' }) + ' تا ' + pf(days[6], { day: 'numeric', month: 'long' }));
-  $('refresh').hidden = (!state.connected && !libOn() && !lmsOn()) || tab === 'settings';
+  $('title').textContent = tab === 'week' ? 'برنامه هفتگی' : tab === 'day' ? DAYS[selDay] : tab === 'books' ? 'کتاب‌ها' : tab === 'lms' ? 'درس‌ها' : tab === 'chat' ? 'چت' : 'تنظیمات';
+  $('weekLabel').textContent = (tab === 'settings' || tab === 'books' || tab === 'lms' || tab === 'chat') ? '' : (tab === 'day' ? pf(days[selDay], { day: 'numeric', month: 'long' }) : pf(days[0], { day: 'numeric', month: 'long' }) + ' تا ' + pf(days[6], { day: 'numeric', month: 'long' }));
+  $('refresh').hidden = (!state.connected && !libOn() && !lmsOn()) || tab === 'settings' || tab === 'chat';
   $('refresh').classList.toggle('spin', busy || libBusy || lmsBusy);
-  $('fab').hidden = tab === 'settings' || tab === 'books' || tab === 'lms';
+  $('fab').hidden = tab === 'settings' || tab === 'books' || tab === 'lms' || tab === 'chat';
   $('themeBtn').innerHTML = effectiveDark() ? SUN : MOON;
   document.querySelectorAll('#tabs button').forEach(b => { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const keep = $('main').scrollTop;
-  $('main').innerHTML = tab === 'week' ? viewWeek() : tab === 'day' ? viewDay() : tab === 'books' ? viewBooks() : tab === 'lms' ? viewLms() : viewSettings();
+  $('main').innerHTML = tab === 'week' ? viewWeek() : tab === 'day' ? viewDay() : tab === 'books' ? viewBooks() : tab === 'lms' ? viewLms() : tab === 'chat' ? viewChat() : viewSettings();
   $('main').scrollTop = keep;
+  if (tab === 'chat') { chatAfter(); chatStart(); } else if (chatOn) chatStop();
   if (!state.connected && !$('onb')) showOnboarding();
   if (state.connected && $('onb')) $('onb').remove();
 }
@@ -1143,6 +1325,17 @@ document.addEventListener('click', e => {
   const t = e.target, q = sel => t.closest(sel);
   let x;
   if (q('#onbGo')) { login(); return; }
+  if ((x = q('[data-tab-go]'))) { tab = x.dataset.tabGo; render(); return; }
+  if ((x = q('[data-chat]'))) {
+    const a = x.dataset.chat;
+    if (a === 'consent') { state.chat.consent = true; save(); render(); }
+    else if (a === 'retry') { chatErr = ''; chatStop(); render(); }
+    else if (a === 'nick') chatSetNick();
+    else if (a === 'forget') chatForget();
+    return;
+  }
+  if ((x = q('[data-chatreport]'))) { chatReport(Number(x.dataset.chatreport)); return; }
+  if (q('#chatSend')) { chatSend(); return; }
   if (q('#themeBtn')) { state.theme = effectiveDark() ? 'light' : 'dark'; save(); applyTheme(); render(); return; }
   if ((x = q('[data-theme-set]'))) { state.theme = x.dataset.themeSet; save(); applyTheme(); render(); return; }
   if (q('#wgOpenLms')) { try { window.open(LMS_URL, '_blank'); } catch (e) {} return; }
@@ -1253,7 +1446,13 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => { if (e.target && e.target.id === 'noteTxt') { clearTimeout(noteTimer); noteTimer = setTimeout(() => { saveNoteText(); render(); }, 500); } });
 document.addEventListener('change', e => { if (e.target && e.target.id === 'remSel') { const w = $('remAtWrap'); if (w) w.hidden = e.target.value !== 'custom'; } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'chatInput') chatCountPaint(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSheet();
+  if (e.key === 'Enter' && !e.shiftKey && e.target && e.target.id === 'chatInput') { e.preventDefault(); chatSend(); }
+  if (e.key === 'Enter' && e.target && e.target.id === 'nickInput') { e.preventDefault(); chatSetNick(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (chatOn) chatStop(); } else if (tab === 'chat') chatStart(); });
 
 applyTheme();
 if (sysDark && sysDark.addEventListener) sysDark.addEventListener('change', () => { if (state.theme === 'system') { applyTheme(); render(); } });

@@ -49,7 +49,7 @@
     web: true,
     getState: function () { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } },
     setState: function (s) { try { localStorage.setItem(KEY, String(s)); } catch (e) {} },
-    version: function () { return '0.7 (web)'; },
+    version: function () { return '0.8 (web)'; },
     platform: function () { return ios ? 'ios' : 'android'; },
     setTheme: function () {},
     bridgeMode: function () { return isBridge; },
