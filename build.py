@@ -45,7 +45,7 @@ bridge_name = 'bridge-%s.js' % hashlib.sha256(bridge).hexdigest()[:10]
 write('%s/%s' % (OUT, bridge_name), bridge)
 
 # --- static files
-for f in ('web-adapter.js', 'manifest.webmanifest'):
+for f in ('web-adapter.js', 'relay.js', 'manifest.webmanifest'):
     shutil.copyfile('%s/%s' % (SRC, f), '%s/%s' % (OUT, f))
 os.makedirs(OUT + '/icons', exist_ok=True)
 for n in (180, 192, 512):
@@ -57,6 +57,8 @@ extra = ('<meta name="aw-bridge" content="%s" data-sri="%s">\n'
          '<link rel="manifest" href="manifest.webmanifest">\n'
          '<link rel="apple-touch-icon" href="icons/icon-180.png">\n'
          '<meta name="theme-color" content="#0f6b7a">\n'
+         '<script>if(/tgWebApp(Data|Version|Platform)=/.test(location.hash)||window.TelegramWebviewProxy){document.write(\'<script src="https://telegram.org/js/telegram-web-app.js"><\\/script>\')}</script>\n'
+         '<script src="relay.js"></script>\n'
          '<script src="web-adapter.js"></script>\n') % (bridge_name, sri)
 marker = '<title>برنامه هفتگی</title>'
 assert html.count(marker) == 1, 'title marker not found'
@@ -64,7 +66,7 @@ html = html.replace(marker, marker + '\n' + extra, 1)
 write(OUT + '/index.html', html)
 
 # --- service worker (offline copy of the app shell)
-files = ['./', 'index.html', 'web-adapter.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'] + fonts
+files = ['./', 'index.html', 'web-adapter.js', 'relay.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'] + fonts
 ver = hashlib.sha256(b''.join(read('%s/%s' % (OUT, f), 'rb') for f in files if f != './')).hexdigest()[:10]
 sw = read(SRC + '/sw.template.js').replace('__VER__', ver).replace('__FILES__', json.dumps(files))
 write(OUT + '/sw.js', sw)
