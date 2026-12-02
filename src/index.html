@@ -387,6 +387,7 @@ const utcDay = g => Date.UTC(g.y, g.m - 1, g.d) / 864e5;
 
 const NATIVE = typeof Native !== 'undefined';
 const WEB = NATIVE && Native.web === true;
+const TGM = NATIVE && Native.tg === true; // running inside Telegram as a Mini App
 let PLATFORM = 'android';
 try { if (NATIVE && typeof Native.platform === 'function') PLATFORM = Native.platform() === 'ios' ? 'ios' : 'android'; } catch (e) {}
 const HOME_URL = 'https://food.aut.ac.ir/';
@@ -414,7 +415,7 @@ const PLACES = [
 ];
 const DEFAULT_ON = ['28-14', '28-23', '28-1', '28-2', '60-25', '62-27'];
 
-let state = { connected: false, lastSync: 0, imports: [], personal: [], meals: JSON.parse(JSON.stringify(DEFAULT_MEALS)), week: 0, places: DEFAULT_ON.slice(), log: [], theme: 'system', lib: { connected: false, lastSync: 0, books: [], renew: {} }, lms: { connected: false, lastSync: 0, items: [], courses: [] }, notes: {}, noteSeq: 0, auto: { food: false, lib: false, lms: true }, credUser: {}, chat: { consent: false, token: '', nick: '' } };
+let state = { connected: false, lastSync: 0, imports: [], personal: [], meals: JSON.parse(JSON.stringify(DEFAULT_MEALS)), week: 0, places: DEFAULT_ON.slice(), log: [], theme: 'system', lib: { connected: false, lastSync: 0, books: [], renew: {} }, lms: { connected: false, lastSync: 0, items: [], courses: [] }, notes: {}, noteSeq: 0, auto: { food: false, lib: false, lms: true }, credUser: {}, chat: { consent: false, token: '', nick: '' }, tgPair: null };
 try {
   const raw = NATIVE ? Native.getState() : localStorage.getItem(KEY);
   if (raw) { const s = JSON.parse(raw); if (s && s.personal && s.meals) state = Object.assign(state, s); if (!state.lib || !Array.isArray(state.lib.books)) state.lib = { connected: false, lastSync: 0, books: [], renew: {} }; if (!state.lms || !Array.isArray(state.lms.items)) state.lms = { connected: false, lastSync: 0, items: [], courses: [] }; if (!state.notes || typeof state.notes !== 'object') state.notes = {}; if (!state.noteSeq) state.noteSeq = 0; if (!state.auto || typeof state.auto !== 'object') state.auto = { food: false, lib: false, lms: true }; if (!state.credUser || typeof state.credUser !== 'object') state.credUser = {}; if (!state.chat || typeof state.chat !== 'object') state.chat = { consent: false, token: '', nick: '' }; }
@@ -430,7 +431,7 @@ let busy = false, needLogin = false, note = '', progress = '', showLog = false, 
 const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
 const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>';
 const sysDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-function effectiveDark() { return state.theme === 'dark' || (state.theme !== 'light' && !!sysDark && sysDark.matches); }
+function effectiveDark() { return state.theme === 'dark' || (state.theme !== 'light' && (TGM ? !!Native.tgDark() : (!!sysDark && sysDark.matches))); }
 function applyTheme() {
   const r = document.documentElement;
   if (state.theme === 'light' || state.theme === 'dark') r.setAttribute('data-theme', state.theme); else r.removeAttribute('data-theme');
@@ -757,12 +758,78 @@ function viewLms() {
 }
 
 
+
+// ---------------------------------------------------------------- Telegram Mini App: getting university data in
+// The Mini App cannot open university sites itself. The user reads them in the phone's own browser (existing shortcut),
+// and the browser tab hands the result over through a short-lived encrypted box (see relay.js). The key never leaves the phones.
+let tgWaiting = false, tgTimer = null, tgMsg = '', tgStarted = 0;
+function tgPairNow() {
+  if (!state.tgPair || !state.tgPair.p || !state.tgPair.k) { state.tgPair = window.AwRelay.newPair(); save(); }
+  return state.tgPair;
+}
+function tgLink() { return window.AwRelay.linkFor(location.origin + location.pathname, tgPairNow()); }
+function tgSane(snap) {
+  if (!snap || typeof snap !== 'object' || snap.v !== 1) return null;
+  const out = {};
+  if (snap.connected && Array.isArray(snap.imports) && Number(snap.lastSync) > 0) out.food = { imports: snap.imports, lastSync: Number(snap.lastSync) };
+  const L = snap.lib; if (L && L.connected && Array.isArray(L.books) && L.renew && typeof L.renew === 'object') out.lib = { connected: true, lastSync: Number(L.lastSync) || 0, books: L.books, renew: L.renew };
+  const M = snap.lms; if (M && M.connected && Array.isArray(M.items) && Array.isArray(M.courses)) out.lms = { connected: true, lastSync: Number(M.lastSync) || 0, items: M.items, courses: M.courses };
+  return out;
+}
+function tgImport(snap) {
+  const s2 = tgSane(snap); if (!s2) return [];
+  const got = [];
+  if (s2.food && s2.food.lastSync >= (state.lastSync || 0)) { state.imports = s2.food.imports; state.lastSync = s2.food.lastSync; state.connected = true; got.push('رزرو غذا و باشگاه'); }
+  if (s2.lib && s2.lib.lastSync >= (state.lib.lastSync || 0)) { state.lib = s2.lib; got.push('کتابخانه'); }
+  if (s2.lms && s2.lms.lastSync >= (state.lms.lastSync || 0)) { state.lms = s2.lms; got.push('درس‌ها'); }
+  if (got.length) { addLog('دریافت از مرورگر: ' + got.join('، ')); save(); }
+  return got;
+}
+async function tgCheck() {
+  if (!TGM || !state.tgPair) return false;
+  const pair = state.tgPair;
+  const r = await window.AwRelay.get(pair);
+  if (!r.ok || !r.body.b) return false;
+  let snap;
+  try { snap = await window.AwRelay.open(pair, r.body.b); } catch (e) { tgMsg = 'بستهٔ دریافتی خوانده نشد. اتصال را از اول بسازید.'; tgStop(); tgRefresh(); return false; }
+  const got = tgImport(snap);
+  await window.AwRelay.del(pair);
+  tgMsg = got.length ? 'دریافت شد: ' + got.join('، ') : 'بسته دریافت شد ولی چیز تازه‌ای نداشت.';
+  tgStop(); closeSheet(); render();
+  openSheet('<h2>' + (got.length ? 'داده‌ها دریافت شد' : 'چیز تازه‌ای نبود') + '</h2><p>' + esc(tgMsg) + '</p><button class="btn" type="button" data-close="1">بستن</button>');
+  return true;
+}
+function tgStop() { tgWaiting = false; clearInterval(tgTimer); tgTimer = null; }
+function tgStart() {
+  tgStop(); tgWaiting = true; tgStarted = Date.now();
+  tgTimer = setInterval(() => { if (document.hidden) return; if (Date.now() - tgStarted > 30 * 60 * 1000) { tgStop(); tgRefresh(); return; } tgCheck(); }, 3500);
+}
+function tgRefresh() { const e = $('tgStatus'); if (e) e.textContent = tgWaiting ? 'منتظر داده از مرورگر… (بعد از زدن میان‌بر خودکار می‌رسد)' : (tgMsg || ''); }
+function tgSheet() {
+  tgPairNow(); tgMsg = '';
+  openSheet('<h2>اتصال به سایت‌های دانشگاه</h2>' +
+    '<ol class="steps"><li><i>۱</i><span>دکمهٔ «باز کردن در مرورگر» را بزنید. اگر باز نشد، «کپی پیوند» را بزنید و در Chrome یا Safari بچسبانید.</span></li>' +
+    '<li><i>۲</i><span>در آن صفحه یک‌بار «میان‌بر» (بوکمارک) را بسازید. راهنمایش همان‌جاست.</span></li>' +
+    '<li><i>۳</i><span>سایت دانشگاه (رزرو غذا، درس‌ها یا کتابخانه) را در همان مرورگر باز کنید، وارد شوید و میان‌بر را بزنید.</span></li>' +
+    '<li><i>۴</i><span>داده رمزنگاری می‌شود و می‌آید اینجا. به تلگرام برگردید؛ خودکار دریافت می‌شود.</span></li></ol>' +
+    '<button class="btn" id="tgOpen" type="button">باز کردن در مرورگر</button><button class="btn ghost" id="tgCopy" type="button">کپی پیوند</button>' +
+    '<p class="msg" id="tgStatus" aria-live="polite"></p>' +
+    '<details><summary>امنیت</summary><p>داده با کلیدی رمز می‌شود که فقط روی گوشی شما (تلگرام و مرورگر) است. سرور فقط یک بستهٔ رمزی را حداکثر ۳۰ دقیقه نگه می‌دارد و بعد از دریافت پاک می‌کند. رمز و کوکی شما هرگز جایی فرستاده نمی‌شود.</p></details>' +
+    '<button class="btn ghost" id="tgReset" type="button">ساخت اتصال تازه</button><button class="btn ghost" type="button" data-close="1">بستن</button>');
+  tgStart(); tgRefresh();
+}
+// the browser tab side: shown when the tab was opened from the Mini App's link, or after data was handed over
+function pairedSheet(msg) {
+  const code = (Native.bridgeCode && Native.bridgeCode()) || '';
+  openSheet('<h2>' + esc(msg.title) + '</h2><p>' + esc(msg.text) + '</p>' + (msg.more ? '<button class="btn" id="tgGuide" type="button">راهنمای ساخت میان‌بر</button>' : '') + '<button class="btn ghost" type="button" data-close="1">بستن</button>');
+}
+
 // ---------------------------------------------------------------- chat (anonymous, talks only to our own small server)
 const CHAT_URL = window.__CHAT_URL || 'https://aut-week-chat.sam-smit-1998.workers.dev';
 const chatUnlocked = () => !!(state.connected && state.lastSync);
 let chatMsgs = [], chatMe = null, chatWs = null, chatPollT = null, chatPing = null, chatErr = '', chatBusy = false, chatReady = false, chatFails = 0, chatRetry = null, chatOn = false, chatDraft = '', chatSeen = false;
 const CHAT_ERR = {
-  network: 'اتصال به سرور چت برقرار نشد. اینترنت را بررسی کنید.', unauthorized: 'شناسهٔ این دستگاه در سرور پیدا نشد. دوباره وصل می‌شویم.', banned: 'دسترسی این دستگاه به چت بسته شده است.',
+  network: 'اتصال به سرور چت برقرار نشد. اینترنت را بررسی کنید.', bad_tg: 'تأیید حساب تلگرام انجام نشد. برنامه را از داخل تلگرام دوباره باز کنید.', tg_expired: 'نشست تلگرام قدیمی شده است. برنامه را ببندید و دوباره از تلگرام باز کنید.', tg_not_configured: 'سرور هنوز برای تلگرام تنظیم نشده است.', unauthorized: 'شناسهٔ این دستگاه در سرور پیدا نشد. دوباره وصل می‌شویم.', banned: 'دسترسی این دستگاه به چت بسته شده است.',
   need_nick: 'اول یک نام مستعار انتخاب کنید.', bad_nick: 'نام مستعار باید ۲ تا ۲۰ حرف یا عدد باشد (فقط عدد نباشد).', reserved_nick: 'این نام مجاز نیست.', nick_taken: 'این نام مستعار را کسی دیگر برداشته است.',
   empty: 'پیام خالی است.', too_long: 'پیام بیشتر از ۱۰۰ نویسه است.', no_links: 'فرستادن لینک و آیدی مجاز نیست.', slow_down: 'کمی صبر کنید و دوباره بفرستید.', quota: 'سهمیهٔ امروز شما کم است. فردا دوباره تازه می‌شود.',
   too_many_registrations: 'از این شبکه امروز ثبت‌نام زیادی شده است. بعداً دوباره امتحان کنید.', server: 'خطای سرور. کمی بعد دوباره امتحان کنید.'
@@ -779,7 +846,8 @@ async function chatApi(path, method, body, noAuth) {
   const to = ctl ? setTimeout(() => ctl.abort(), 12000) : null;
   try {
     const h = { 'content-type': 'application/json' };
-    if (!noAuth && state.chat.token) h.authorization = 'Bearer ' + state.chat.token;
+    if (TGM) { h['x-tg-init'] = Native.tgInit(); const m = Native.tgMeta() || {}; h['x-aw-platform'] = m.platform || ''; h['x-aw-os'] = m.os || ''; h['x-aw-app'] = m.app || ''; }
+    else if (!noAuth && state.chat.token) h.authorization = 'Bearer ' + state.chat.token;
     const r = await fetch(CHAT_URL + path, { method: method || 'GET', headers: h, body: body ? JSON.stringify(body) : undefined, signal: ctl ? ctl.signal : undefined });
     let j = {}; try { j = await r.json(); } catch (e) {}
     return { ok: r.ok, status: r.status, body: j };
@@ -787,6 +855,11 @@ async function chatApi(path, method, body, noAuth) {
 }
 function chatLostToken() { state.chat.token = ''; state.chat.nick = ''; chatMe = null; chatReady = false; save(); }
 async function chatEnsure() {
+  if (TGM) {
+    const r = await chatApi('/v1/tg', 'POST', {});
+    if (!r.ok) { chatErr = chatText(r.body.error); return false; }
+    chatMe = r.body.me; return true;
+  }
   if (state.chat.token) return true;
   const info = chatOsInfo(); let app = ''; try { app = NATIVE ? String(Native.version()) : ''; } catch (e) {}
   const r = await chatApi('/v1/register', 'POST', { platform: info.platform, os: info.os, app: app || (WEB ? 'web' : '') }, true);
@@ -816,7 +889,7 @@ function chatConnect() {
   let ws;
   try { ws = new WebSocket(CHAT_URL.replace(/^http/, 'ws') + '/v1/ws'); } catch (e) { chatFails++; chatConnect(); return; }
   chatWs = ws; let opened = false;
-  ws.onopen = () => { opened = true; ws.send(JSON.stringify({ t: 'auth', token: state.chat.token, since: 0 })); };
+  ws.onopen = () => { opened = true; ws.send(JSON.stringify(TGM ? Object.assign({ t: 'auth', init: Native.tgInit(), since: 0 }, Native.tgMeta() || {}) : { t: 'auth', token: state.chat.token, since: 0 })); };
   ws.onmessage = ev => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     if (m.t === 'ready') { chatFails = 0; chatReady = true; chatMe = m.me; chatMsgs = []; chatMerge(m.messages || []); chatErr = ''; clearInterval(chatPing); chatPing = setInterval(() => { try { ws.send('{"t":"ping"}'); } catch (e) {} }, 30000); chatPaint(); }
@@ -843,6 +916,7 @@ async function chatPoll() {
 }
 function chatHandleErr(m) {
   const code = m.error || m.code;
+  if (TGM && (code === 'bad_tg' || code === 'tg_expired' || code === 'tg_not_configured' || code === 'unauthorized')) { chatStop(); chatErr = chatText(code === 'unauthorized' ? 'bad_tg' : code); chatPaint(); return; }
   if (code === 'unauthorized') { chatStop(); chatLostToken(); chatErr = chatText(code); chatPaint(); setTimeout(() => { if (tab === 'chat') chatStart(); }, 600); return; }
   if (code === 'banned') { chatStop(); chatErr = chatText(code); chatPaint(); return; }
   chatErr = code === 'quota' ? chatText(code) + (m.remaining != null ? ' (باقی‌مانده: ' + faDigits(String(m.remaining)) + ')' : '') : chatText(code);
@@ -874,7 +948,7 @@ async function chatReport(id) {
 }
 async function chatForget() {
   chatStop();
-  if (state.chat.token) await chatApi('/v1/forget', 'POST', {});
+  if (state.chat.token || TGM) await chatApi('/v1/forget', 'POST', {});
   state.chat = { consent: false, token: '', nick: '' }; chatMe = null; chatMsgs = []; chatErr = ''; save(); render();
 }
 function chatPaint() { if (tab === 'chat' && $('main')) { const k = $('main').scrollTop; $('main').innerHTML = viewChat(); $('main').scrollTop = k; chatAfter(); } }
@@ -902,13 +976,13 @@ function viewChat() {
   if (!chatUnlocked()) return '<section class="card sec"><h2>چت دانشجوها</h2><p>چت فقط برای دانشجوهای دانشگاه است و بعد از اولین به‌روزرسانی موفق سایت رزرو غذا باز می‌شود.</p><button class="btn" type="button" data-tab-go="settings">رفتن به تنظیمات</button></section>';
   if (!state.chat.consent) return '<section class="card sec"><h2>قبل از ورود به چت</h2><ul class="plist2">' +
     '<li>با یک <b>نام مستعار</b> حرف می‌زنید. نام، شمارهٔ دانشجویی و رمز شما هرگز به چت نمی‌رسد.</li>' +
-    '<li>سرور فقط این‌ها را نگه می‌دارد: یک شناسهٔ تصادفی دستگاه، نوع دستگاه (اندروید، آیفون یا وب)، نسخهٔ سیستم‌عامل و برنامه، زمان اولین و آخرین استفاده، و نام مستعار شما.</li>' +
+    (TGM ? '<li>سرور هویت شما را از تلگرام تأیید می‌کند، ولی شناسهٔ تلگرام، نام و یوزرنیم شما را ذخیره نمی‌کند؛ فقط یک «اثر انگشت» یک‌طرفه که برگشت‌پذیر نیست. بقیه: نوع دستگاه (مثلاً android)، نسخهٔ تلگرام و برنامه، زمان اولین و آخرین استفاده، و نام مستعار شما.</li>' : '<li>سرور فقط این‌ها را نگه می‌دارد: یک شناسهٔ تصادفی دستگاه، نوع دستگاه (اندروید، آیفون یا وب)، نسخهٔ سیستم‌عامل و برنامه، زمان اولین و آخرین استفاده، و نام مستعار شما.</li>') +
     '<li>هر پیام ۲۴ ساعت بعد پاک می‌شود. سازندهٔ برنامه از ابزار مدیریت فقط آمار کلی و فهرست همان اطلاعات فنی دستگاه‌ها را می‌بیند، نه متن پیام‌ها را.</li>' +
     '<li>هر دستگاه روزی ۱۰۰ نویسه می‌تواند بنویسد. لینک و آیدی ممنوع است. پیام نامناسب را می‌توانید گزارش کنید؛ با سه گزارش پنهان می‌شود.</li>' +
     '<li>رزروها و اطلاعات سایت‌های دانشگاه به چت فرستاده نمی‌شود. اطلاعات شخصی خودتان را در پیام ننویسید.</li>' +
     '<li>هر وقت خواستید در تنظیمات «پاک کردن شناسهٔ چت» را بزنید تا دستگاه و پیام‌هایتان از سرور پاک شود.</li></ul>' +
     '<button class="btn" type="button" data-chat="consent">می‌پذیرم و وارد می‌شوم</button></section>';
-  if (!state.chat.token || !chatMe) return '<section class="card sec"><h2>چت دانشجوها</h2><p id="chatStatus">' + (chatErr ? esc(chatErr) : 'در حال اتصال…') + '</p>' + (chatErr ? '<button class="btn" type="button" data-chat="retry">تلاش دوباره</button>' : '') + '</section>';
+  if ((!TGM && !state.chat.token) || !chatMe) return '<section class="card sec"><h2>چت دانشجوها</h2><p id="chatStatus">' + (chatErr ? esc(chatErr) : 'در حال اتصال…') + '</p>' + (chatErr ? '<button class="btn" type="button" data-chat="retry">تلاش دوباره</button>' : '') + '</section>';
   if (!chatMe.nick) return '<section class="card sec"><h2>نام مستعار</h2><p>این نام برای همه دیده می‌شود. می‌تواند هر چیزی باشد، به‌جز نام و شمارهٔ دانشجویی خودتان.</p>' +
     '<input id="nickInput" maxlength="20" autocomplete="off" placeholder="مثلاً ستارهٔ شمالی" aria-label="نام مستعار"><div class="cerr" id="chatErr">' + esc(chatErr) + '</div><button class="btn" type="button" data-chat="nick">ثبت نام مستعار</button></section>';
   return '<section class="card chat"><div class="chead"><span>شما: <b>' + esc(chatMe.nick) + '</b></span><span id="chatQuota"></span></div><div class="clist" id="chatList" role="log" aria-live="polite"></div><div class="cerr" id="chatErr">' + esc(chatErr) + '</div>' +
@@ -943,7 +1017,7 @@ function viewSettings() {
   return '<section class="card sec"><h2>اتصال به سایت دانشگاه</h2>' +
     '<div class="kv"><span>وضعیت</span><span>' + status + '</span></div>' +
     '<div class="kv"><span>آخرین به‌روزرسانی</span><span>' + last + '</span></div>' +
-    authBlock('food', state.connected) + '<div class="kv"><span>ذخیره داده</span><span>' + (WEB ? 'فقط در همین مرورگر' : 'فقط روی همین گوشی') + '</span></div>' +
+    authBlock('food', state.connected) + '<div class="kv"><span>ذخیره داده</span><span>' + (TGM ? 'روی همین گوشی، داخل تلگرام' : WEB ? 'فقط در همین مرورگر' : 'فقط روی همین گوشی') + '</span></div>' +
     '<p>اپ فقط اطلاعات رزروها را می‌خواند و هیچ رزروی را ثبت، لغو یا تغییر نمی‌دهد. رمز شما برای اپ دیده نمی‌شود.</p>' +
     '<button class="btn" type="button" data-act="login">' + (WEB ? 'راهنمای اتصال' : (state.connected ? 'ورود دوباره به سایت' : 'ورود به سایت')) + '</button>' +
     (state.connected ? '<button class="btn ghost" type="button" data-act="sync">به‌روزرسانی حالا</button><button class="btn danger" id="logout" type="button">' + (logoutArmed ? 'مطمئنید؟ دوباره بزنید' : 'خروج و پاک کردن داده‌ها') + '</button>' : '') + '</section>' +
@@ -959,7 +1033,7 @@ function viewSettings() {
     authBlock('lib', libOn()) + '<p>اپ فهرست کتاب‌های امانتی و مهلت بازگشت را می‌خواند. ورود کتابخانه جدا از ورود سایت رزرو است. هیچ تمدید یا رزروی انجام نمی‌شود.</p>' +
     '<button class="btn" type="button" data-act="liblogin">' + (WEB ? 'راهنمای اتصال به کتابخانه' : (libOn() ? 'ورود دوباره به کتابخانه' : 'ورود به کتابخانه')) + '</button>' +
     (libOn() ? '<button class="btn ghost" type="button" data-act="libsync">به‌روزرسانی کتاب‌ها</button><button class="btn danger" id="libLogout" type="button">' + (libLogoutArmed ? 'مطمئنید؟ دوباره بزنید' : 'خروج از کتابخانه و پاک کردن کتاب‌ها') + '</button>' : '') + '</section>' +
-    (state.chat && state.chat.token ? '<section class="card sec"><h2>چت</h2><p>نام مستعار: ' + esc(state.chat.nick || '—') + '. با «پاک کردن شناسهٔ چت»، این دستگاه و همهٔ پیام‌هایش از سرور پاک می‌شود.</p><button class="btn danger" type="button" data-chat="forget">پاک کردن شناسهٔ چت</button></section>' : '') +
+    ((state.chat && state.chat.token) || (TGM && state.chat && state.chat.consent) ? '<section class="card sec"><h2>چت</h2><p>نام مستعار: ' + esc(state.chat.nick || '—') + '. با «پاک کردن شناسهٔ چت»، این دستگاه و همهٔ پیام‌هایش از سرور پاک می‌شود.</p><button class="btn danger" type="button" data-chat="forget">پاک کردن شناسهٔ چت</button></section>' : '') +
     '<section class="card sec"><h2>ظاهر</h2><div class="seg seg3" role="group" aria-label="تم برنامه">' +
     [['system', 'سیستم'], ['light', 'روشن'], ['dark', 'تیره']].map(function (x) { return '<button type="button" data-theme-set="' + x[0] + '" aria-pressed="' + (state.theme === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></section>' +
     '<section class="card sec"><h2>مکان‌ها</h2><p>فقط مکان‌های انتخاب‌شده از سایت خوانده می‌شوند. هر مکان دو درخواست خواندن می‌فرستد.</p><div class="plist">' + places + '</div></section>' +
@@ -1090,7 +1164,7 @@ function showOnboarding() {
     '<button class="btn" id="onbGo" type="button">ورود به سایت دانشگاه</button><p id="onbNote" class="msg" aria-live="polite"></p>';
   if (WEB) {
     const p = el.querySelector('p'); if (p) p.textContent = 'این برنامه رزروهای غذا، استخر و باشگاه شما را از سایت دانشگاه می‌خواند و در یک برنامه هفتگی نشان می‌دهد.';
-    const ol = el.querySelector('.steps'); if (ol) ol.innerHTML = '<li><i>۱</i><span>یک‌بار یک میان‌بر (بوکمارک) در مرورگر می‌سازید.</span></li><li><i>۲</i><span>سایت رزرو را باز می‌کنید، وارد می‌شوید و میان‌بر را می‌زنید.</span></li><li><i>۳</i><span>برنامه فقط می‌خواند و هیچ تغییری در حساب شما نمی‌دهد. داده‌ها فقط در همین مرورگر می‌مانند.</span></li>';
+    const ol = el.querySelector('.steps'); if (ol) ol.innerHTML = (TGM ? '<li><i>۱</i><span>یک‌بار یک میان‌بر (بوکمارک) در مرورگر گوشی می‌سازید.</span></li><li><i>۲</i><span>سایت رزرو را در همان مرورگر باز می‌کنید، وارد می‌شوید و میان‌بر را می‌زنید.</span></li><li><i>۳</i><span>داده رمزنگاری می‌شود و به همین برنامه در تلگرام می‌رسد. برنامه فقط می‌خواند و هیچ تغییری در حساب شما نمی‌دهد.</span></li>' : '<li><i>۱</i><span>یک‌بار یک میان‌بر (بوکمارک) در مرورگر می‌سازید.</span></li><li><i>۲</i><span>سایت رزرو را باز می‌کنید، وارد می‌شوید و میان‌بر را می‌زنید.</span></li><li><i>۳</i><span>برنامه فقط می‌خواند و هیچ تغییری در حساب شما نمی‌دهد. داده‌ها فقط در همین مرورگر می‌مانند.</span></li>');
     const b = el.querySelector('#onbGo'); if (b) b.textContent = 'شروع اتصال';
   }
   $('app').appendChild(el);
@@ -1109,6 +1183,7 @@ function login() {
 }
 
 function openWebGuide() {
+  if (TGM) { tgSheet(); return; }
   const code = (Native.bridgeCode && Native.bridgeCode()) || '';
   const link = code ? '<a href="' + esc(code) + '" onclick="return false" class="wglink">برنامه هفتگی</a>' : '';
   openSheet('<h2>اتصال به سایت رزرو</h2>' +
@@ -1260,6 +1335,11 @@ function finishSync(data) {
 }
 window.onNative = function (ev) {
   if (!ev) return;
+  if (ev.t === 'tgpush') {
+    pairedSheet(ev.ok ? { title: 'به تلگرام فرستاده شد', text: 'به تلگرام برگردید؛ داده‌ها خودکار در برنامه می‌آید. (اگر چند سایت دارید، همین کار را برای هر کدام تکرار کنید.)' }
+      : { title: 'ارسال به تلگرام نشد', text: 'خطا: ' + (ev.error === 'network' ? 'اینترنت یا سرور در دسترس نبود' : ev.error) + '. دوباره میان‌بر را بزنید.' });
+    return;
+  }
   if (ev.t === 'notifperm') { if (ev.granted && pendingRemind && $('nbox')) setRemind(); else if (!ev.granted) { pendingRemind = false; noteMsg = 'بدون اجازهٔ اعلان یادآوری کار نمی‌کند. از تنظیمات گوشی اجازه بدهید.'; refreshNote(); } return; }
   if (ev.t === 'credsaved') { state.credUser[ev.source] = String(ev.user || ''); credNote[ev.source] = 'رمز ذخیره شد. از این پس در صورت نیاز خودکار وارد می‌شود.'; save(); render(); return; }
   if (ev.t === 'credrefused') { credNote[ev.source] = ev.why === 'captcha' ? 'این صفحهٔ ورود کد امنیتی دارد؛ رمز ذخیره نشد.' : 'رمز ذخیره نشد.'; render(); return; }
@@ -1325,6 +1405,14 @@ document.addEventListener('click', e => {
   const t = e.target, q = sel => t.closest(sel);
   let x;
   if (q('#onbGo')) { login(); return; }
+  if (q('#tgOpen')) { const u = tgLink(); if (!Native.tgOpenLink(u)) { const e = $('tgStatus'); if (e) e.textContent = 'باز نشد. «کپی پیوند» را بزنید.'; } return; }
+  if (q('#tgCopy')) {
+    const u = tgLink(), done = ok => { const e = $('tgStatus'); if (e) e.textContent = ok ? 'پیوند کپی شد. در Chrome یا Safari بچسبانید.' : 'کپی نشد. پیوند: ' + u; };
+    try { navigator.clipboard.writeText(u).then(() => done(true), () => done(false)); } catch (err) { done(false); }
+    return;
+  }
+  if (q('#tgReset')) { state.tgPair = null; save(); closeSheet(); tgSheet(); return; }
+  if (q('#tgGuide')) { closeSheet(); openWebGuide(); return; }
   if ((x = q('[data-tab-go]'))) { tab = x.dataset.tabGo; render(); return; }
   if ((x = q('[data-chat]'))) {
     const a = x.dataset.chat;
@@ -1452,7 +1540,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey && e.target && e.target.id === 'chatInput') { e.preventDefault(); chatSend(); }
   if (e.key === 'Enter' && e.target && e.target.id === 'nickInput') { e.preventDefault(); chatSetNick(); }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (chatOn) chatStop(); } else if (tab === 'chat') chatStart(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (chatOn) chatStop(); } else { if (tab === 'chat') chatStart(); if (TGM && state.tgPair && tgWaiting) tgCheck(); } });
 
 applyTheme();
 if (sysDark && sysDark.addEventListener) sysDark.addEventListener('change', () => { if (state.theme === 'system') { applyTheme(); render(); } });
@@ -1461,6 +1549,8 @@ try { if (document.fonts && document.fonts.load) document.fonts.load('600 16px V
 try { if (NATIVE) addLog('نسخه اپ ' + Native.version()); } catch (e) {}
 if (WEB) { if (Native.bridgeMode && Native.bridgeMode()) setTimeout(doSync, 60); }
 else if (NATIVE) { syncCredUsers(); bootSync(); }
+if (TGM && state.tgPair) setTimeout(tgCheck, 800); // data may have arrived while the app was closed
+if (WEB && !TGM && typeof Native.tgJustPaired === 'function' && Native.tgJustPaired()) setTimeout(() => pairedSheet({ title: 'این مرورگر به تلگرام وصل شد', text: 'حالا سایت دانشگاه را در همین مرورگر باز کنید، وارد شوید و میان‌بر را بزنید. داده رمزنگاری می‌شود و خودکار به تلگرام می‌رسد.', more: true }), 500);
 
 </script>
 </body>

@@ -16,6 +16,41 @@
   var ua = navigator.userAgent || '';
   var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+  // ---- Telegram Mini App?  (Telegram's own script, loaded only when launched from Telegram, provides window.Telegram.WebApp)
+  var TGW = null;
+  try { if (window.Telegram && Telegram.WebApp && typeof Telegram.WebApp.initData === 'string' && Telegram.WebApp.initData.length > 20) TGW = Telegram.WebApp; } catch (e) {}
+  if (TGW) {
+    try { TGW.ready(); TGW.expand(); if (TGW.isVersionAtLeast && TGW.isVersionAtLeast('7.7') && TGW.disableVerticalSwipes) TGW.disableVerticalSwipes(); } catch (e) {}
+  }
+
+  // ---- browser tab paired with a Mini App (link made by the Mini App: ...#tg=<pairing id>.<key>)
+  var PAIR_KEY = 'aw-pair', pairedNow = false;
+  if (!TGW && window.AwRelay) {
+    var fp = window.AwRelay.parseFragment(location.hash);
+    if (fp) {
+      try { localStorage.setItem(PAIR_KEY, JSON.stringify(fp)); pairedNow = true; } catch (e) {}
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+  }
+  function getPair() {
+    try {
+      var p = JSON.parse(localStorage.getItem(PAIR_KEY) || 'null');
+      if (!p || !/^[0-9a-f]{32}$/.test(p.p) || typeof p.k !== 'string') return null;
+      if (Date.now() - (p.t || 0) > 24 * 3600 * 1000) { localStorage.removeItem(PAIR_KEY); return null; }
+      return p;
+    } catch (e) { return null; }
+  }
+  var pendingPush = false, pushT = null;
+  function pushNow() {
+    var pair = getPair(); if (!pair || !window.AwRelay) return;
+    var st; try { st = JSON.parse(localStorage.getItem(KEY) || ''); } catch (e) { return; }
+    if (!st) return;
+    var snap = { v: 1, at: Date.now(), connected: !!st.connected, lastSync: st.lastSync || 0, imports: st.imports || [], lib: st.lib || null, lms: st.lms || null };
+    window.AwRelay.seal(pair, snap).then(function (b) { return window.AwRelay.put(pair, b); }).then(function (r) {
+      emit({ t: 'tgpush', ok: !!r.ok, error: r.ok ? '' : String((r.body && r.body.error) || 'network') });
+    }).catch(function () { emit({ t: 'tgpush', ok: false, error: 'crypto' }); });
+  }
+
   var isBridge = false;
   try { isBridge = !!window.opener && /(^|[?&])bridge=/.test(location.search); } catch (e) {}
   if (isBridge) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
@@ -37,7 +72,7 @@
     watchdog(90000);
     var tg = d.target === 'lib' ? 'lib' : d.target === 'lms' ? 'lms' : 'food';
     if (d.t === 'progress') emit({ t: 'progress', msg: String(d.msg || ''), web: true, target: tg });
-    else if (d.t === 'result') { clearTimeout(timer); emit({ t: 'done', data: d.data || {}, target: tg }); }
+    else if (d.t === 'result') { clearTimeout(timer); if (getPair()) pendingPush = true; emit({ t: 'done', data: d.data || {}, target: tg }); }
     else if (d.t === 'error') { clearTimeout(timer); emit({ t: 'error', code: String(d.code || 'FAIL'), msg: String(d.msg || ''), target: tg }); }
   });
 
@@ -48,9 +83,20 @@
   window.Native = {
     web: true,
     getState: function () { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } },
-    setState: function (s) { try { localStorage.setItem(KEY, String(s)); } catch (e) {} },
-    version: function () { return '0.8 (web)'; },
-    platform: function () { return ios ? 'ios' : 'android'; },
+    setState: function (s) {
+      try { localStorage.setItem(KEY, String(s)); } catch (e) {}
+      if (pendingPush) { clearTimeout(pushT); pushT = setTimeout(function () { pendingPush = false; pushNow(); }, 700); }
+    },
+    version: function () { return '0.9 (' + (TGW ? 'tg' : 'web') + ')'; },
+    platform: function () { return TGW ? (TGW.platform === 'ios' ? 'ios' : 'android') : (ios ? 'ios' : 'android'); },
+    tg: !!TGW,
+    tgInit: function () { return TGW ? TGW.initData : ''; },
+    tgMeta: function () { return TGW ? { platform: String(TGW.platform || 'tg'), os: 'TG ' + String(TGW.version || ''), app: '0.9' } : null; },
+    tgDark: function () { return !!TGW && TGW.colorScheme === 'dark'; },
+    tgOpenLink: function (u) { try { TGW.openLink(String(u)); return true; } catch (e) { return false; } },
+    tgPaired: function () { return !TGW && !!getPair(); },
+    tgJustPaired: function () { var v = pairedNow; pairedNow = false; return v; },
+    tgUnpair: function () { try { localStorage.removeItem(PAIR_KEY); } catch (e) {} },
     setTheme: function () {},
     bridgeMode: function () { return isBridge; },
     openLogin: function (u) { try { window.open(String(u || FOOD + '/'), '_blank'); } catch (e) {} },
