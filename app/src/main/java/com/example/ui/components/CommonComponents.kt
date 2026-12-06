@@ -103,6 +103,33 @@ fun bookColorsFor(kind: BookKind): EventColors {
 }
 
 @Composable
+fun SegmentedBlockBar(
+    filledSteps: Int,
+    totalSteps: Int,
+    totalBlocks: Int = 18,
+    modifier: Modifier = Modifier
+) {
+    val colors = LocalAutColors.current
+    val ratio = if (totalSteps > 0) (filledSteps.toFloat() / totalSteps).coerceIn(0f, 1f) else 0f
+    val litCount = kotlin.math.round(ratio * totalBlocks).toInt().coerceIn(0, totalBlocks)
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        for (i in 0 until totalBlocks) {
+            val lit = i < litCount
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(if (lit) colors.accent else colors.line)
+            )
+        }
+    }
+}
+
+@Composable
 fun SyncStatusStrip(
     lastSync: Long,
     busy: Boolean,
@@ -116,12 +143,12 @@ fun SyncStatusStrip(
     val syncLabel = if (lastSync > 0L) PersianCalendar.pfShortSync(lastSync) else "—"
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         color = colors.surface,
-        border = BorderStroke(1.dp, colors.line)
+        border = BorderStroke(1.dp, if (needLogin && !busy) colors.danger.copy(alpha = 0.55f) else colors.line)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -147,8 +174,8 @@ fun SyncStatusStrip(
             if (needLogin && !busy) {
                 Surface(
                     shape = CircleShape,
-                    color = colors.surface,
-                    border = BorderStroke(1.dp, colors.line),
+                    color = colors.accentContainer,
+                    border = BorderStroke(1.dp, colors.accentBorder),
                     modifier = Modifier
                         .clip(CircleShape)
                         .clickable(onClick = onRelogin)
@@ -174,31 +201,32 @@ fun WeekSegmentedSwitch(
 ) {
     val colors = LocalAutColors.current
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(colors.lineSoft)
-            .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         listOf(0 to "این هفته", 1 to "هفته بعد").forEach { (idx, label) ->
             val selected = selectedWeek == idx
-            Box(
+            Surface(
+                shape = CircleShape,
+                color = if (selected) colors.accentContainer else colors.surface,
+                border = BorderStroke(1.dp, if (selected) colors.accentBorder else colors.line),
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (selected) colors.surface else Color.Transparent)
+                    .clip(CircleShape)
                     .clickable { onSelectWeek(idx) }
-                    .padding(vertical = 8.dp)
-                    .testTag("week_switch_$idx"),
-                contentAlignment = Alignment.Center
+                    .testTag("week_switch_$idx")
             ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (selected) colors.ink else colors.muted
-                )
+                Box(
+                    modifier = Modifier.padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (selected) colors.ink else colors.muted
+                    )
+                }
             }
         }
     }
@@ -217,7 +245,7 @@ fun CategoryFilterRow(
         modifier = modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         typesToShow.forEach { type ->
             val isOn = visible[type] ?: true
@@ -225,33 +253,33 @@ fun CategoryFilterRow(
             val count = counts[type] ?: 0
             Surface(
                 shape = CircleShape,
-                color = colors.surface,
-                border = BorderStroke(1.dp, colors.line),
+                color = if (isOn) colors.accentContainer else colors.surface,
+                border = BorderStroke(1.dp, if (isOn) colors.accentBorder else colors.line),
                 modifier = Modifier
-                    .alpha(if (isOn) 1f else 0.5f)
+                    .alpha(if (isOn) 1f else 0.55f)
                     .clip(CircleShape)
                     .clickable { onToggle(type) }
                     .testTag("filter_chip_${type.key}")
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(9.dp)
-                            .clip(RoundedCornerShape(3.dp))
+                            .size(8.dp)
+                            .clip(CircleShape)
                             .then(
                                 if (isOn) Modifier.background(evColors.fg)
-                                else Modifier.border(2.dp, evColors.fg, RoundedCornerShape(3.dp))
+                                else Modifier.border(1.5.dp, evColors.fg, CircleShape)
                             )
                     )
                     Text(
                         text = "${type.label} ${PersianCalendar.faDigits(count)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Medium,
-                        color = colors.ink
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (isOn) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (isOn) colors.ink else colors.muted
                     )
                 }
             }

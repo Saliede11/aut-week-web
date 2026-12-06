@@ -225,7 +225,7 @@ private fun AutWeekRoot(vm: MainViewModel = viewModel()) {
                         contentWindowInsets = WindowInsets(0, 0, 0, 0),
                         topBar = {
                             Surface(
-                                color = colors.surface,
+                                color = colors.bg,
                                 shadowElevation = 0.dp,
                                 border = BorderStroke(0.5.dp, colors.lineSoft)
                             ) {
@@ -233,7 +233,7 @@ private fun AutWeekRoot(vm: MainViewModel = viewModel()) {
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .statusBarsPadding()
-                                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
@@ -302,33 +302,38 @@ private fun AutWeekRoot(vm: MainViewModel = viewModel()) {
                         },
                         bottomBar = {
                             if (!useRail) {
-                                NavigationBar(
-                                    containerColor = colors.surface,
-                                    tonalElevation = 0.dp
+                                Surface(
+                                    color = colors.surface,
+                                    border = BorderStroke(0.5.dp, colors.line)
                                 ) {
-                                    AppTab.entries.forEach { t ->
-                                        val selected = ui.tab == t
-                                        NavigationBarItem(
-                                            selected = selected,
-                                            onClick = { vm.selectTab(t) },
-                                            icon = { TabIcon(t, selected) },
-                                            label = {
-                                                Text(
-                                                    text = t.label,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                            },
-                                            colors = NavigationBarItemDefaults.colors(
-                                                selectedIconColor = colors.accent,
-                                                selectedTextColor = colors.accent,
-                                                indicatorColor = colors.accent.copy(alpha = 0.18f),
-                                                unselectedIconColor = colors.muted,
-                                                unselectedTextColor = colors.muted
-                                            ),
-                                            modifier = Modifier.testTag("tab_${t.key}")
-                                        )
+                                    NavigationBar(
+                                        containerColor = colors.surface,
+                                        tonalElevation = 0.dp
+                                    ) {
+                                        AppTab.entries.forEach { t ->
+                                            val selected = ui.tab == t
+                                            NavigationBarItem(
+                                                selected = selected,
+                                                onClick = { vm.selectTab(t) },
+                                                icon = { TabIcon(t, selected) },
+                                                label = {
+                                                    Text(
+                                                        text = t.label,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                },
+                                                colors = NavigationBarItemDefaults.colors(
+                                                    selectedIconColor = colors.accent,
+                                                    selectedTextColor = colors.accent,
+                                                    indicatorColor = colors.accentContainer,
+                                                    unselectedIconColor = colors.muted,
+                                                    unselectedTextColor = colors.muted
+                                                ),
+                                                modifier = Modifier.testTag("tab_${t.key}")
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -369,7 +374,9 @@ private fun AutWeekRoot(vm: MainViewModel = viewModel()) {
                                     AppTab.WEEK -> WeekScreen(
                                         state = state,
                                         ui = ui,
-                                        onOpenConnectionGuide = { vm.openConnectionGuide() },
+                                        onGoSettings = { vm.selectTab(AppTab.SETTINGS) },
+                                        onGoLms = { vm.selectTab(AppTab.LMS) },
+                                        onGoBooks = { vm.selectTab(AppTab.BOOKS) },
                                         onRelogin = { vm.openLogin(SyncTarget.FOOD) },
                                         onSelectWeek = { vm.setWeek(it) },
                                         onToggleType = { vm.toggleTypeVisibility(it) },
@@ -478,9 +485,8 @@ private fun AutWeekRoot(vm: MainViewModel = viewModel()) {
                 }
             }
 
-            val showGuide = ui.showConnectionGuide || (!state.connected && !state.onboardingDismissed)
-            if (showGuide) {
-                BackHandler(enabled = ui.loginTarget == null && (state.connected || state.onboardingDismissed)) {
+            if (ui.showConnectionGuide) {
+                BackHandler(enabled = ui.loginTarget == null) {
                     vm.closeConnectionGuide()
                 }
                 ConnectionGuideOverlay(

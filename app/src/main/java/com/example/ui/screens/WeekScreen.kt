@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,9 +23,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,7 +39,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -51,6 +58,7 @@ import com.example.domain.ScheduleEngine
 import com.example.domain.ScheduleEvent
 import com.example.ui.UiControlState
 import com.example.ui.components.CategoryFilterRow
+import com.example.ui.components.SegmentedBlockBar
 import com.example.ui.components.SyncStatusStrip
 import com.example.ui.components.WeekSegmentedSwitch
 import com.example.ui.components.bookColorsFor
@@ -67,7 +75,9 @@ import kotlin.math.min
 fun WeekScreen(
     state: AppState,
     ui: UiControlState,
-    onOpenConnectionGuide: () -> Unit,
+    onGoSettings: () -> Unit,
+    onGoLms: () -> Unit,
+    onGoBooks: () -> Unit,
     onRelogin: () -> Unit,
     onSelectWeek: (Int) -> Unit,
     onToggleType: (EventType) -> Unit,
@@ -93,6 +103,16 @@ fun WeekScreen(
             (type != EventType.CLASS || (counts[EventType.CLASS] ?: 0) > 0)
     }
 
+    val connectedCount = listOf(state.connected, state.lms.connected, state.lib.connected).count { it }
+    val todayIdx = weekWin.todayIndex.coerceIn(0, 6)
+    val todayEventsCount = allEvents.count { it.day == todayIdx }
+    val foodSportWeekCount = allEvents.count {
+        it.type == EventType.FOOD || it.type == EventType.POOL || it.type == EventType.GYM
+    }
+    val nowMs = System.currentTimeMillis()
+    val upcomingLmsCount = state.lms.items.count { (if (it.point) it.start else it.end) >= nowMs }
+    val activeBooksCount = state.lib.books.size
+
     var h0 = 7
     var h1 = 23
     allEvents.forEach { ev ->
@@ -107,10 +127,126 @@ fun WeekScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        if (state.connected) {
+        // 1. Hero Ticket Overview Card (matching top card in template)
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = colors.surface,
+            border = BorderStroke(1.dp, colors.line),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (state.week == 0) "هفته جاری · ${PersianCalendar.DAYS[todayIdx]}" else "هفته بعد",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.muted
+                        )
+                        Text(
+                            text = PersianCalendar.pfDayMonth(weekWin.days[todayIdx]),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.accent
+                        )
+                    }
+                    Text(
+                        text = if (todayEventsCount > 0) {
+                            "${PersianCalendar.faDigits(todayEventsCount)} برنامه برای امروز"
+                        } else {
+                            "امروز برنامه‌ای ثبت نشده"
+                        },
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.ink
+                    )
+                    SegmentedBlockBar(
+                        filledSteps = connectedCount,
+                        totalSteps = 3,
+                        totalBlocks = 14
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(
+                            onClick = {
+                                if (connectedCount == 0) onGoSettings() else onGoToDay(todayIdx)
+                            },
+                            shape = CircleShape,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colors.accent,
+                                contentColor = colors.accentInk
+                            ),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                            modifier = Modifier
+                                .height(38.dp)
+                                .testTag("week_hero_cta")
+                        ) {
+                            Text(
+                                text = if (connectedCount == 0) "اتصال در تنظیمات" else "نمای امروز",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .fillMaxHeight()
+                        .drawBehind {
+                            drawLine(
+                                color = colors.line,
+                                start = Offset(0f, 12f),
+                                end = Offset(0f, size.height - 12f),
+                                strokeWidth = 2f,
+                                pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f), 0f)
+                            )
+                        }
+                )
+                Box(
+                    modifier = Modifier
+                        .width(86.dp)
+                        .fillMaxHeight()
+                        .background(colors.lavenderSoft)
+                        .padding(horizontal = 8.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = "${PersianCalendar.faDigits(connectedCount)}/۳",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = colors.lavenderInk
+                        )
+                        Text(
+                            text = "سامانه فعال",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.lavenderInk.copy(alpha = 0.85f)
+                        )
+                    }
+                }
+            }
+        }
+
+        if (state.connected && (ui.foodBusy || ui.foodNeedLogin || ui.foodNote.isNotBlank())) {
             SyncStatusStrip(
                 lastSync = state.lastSync,
                 busy = ui.foodBusy,
@@ -121,6 +257,7 @@ fun WeekScreen(
             )
         }
 
+        // 2. Week Switcher & Filter Pills (matching template filter bar)
         WeekSegmentedSwitch(selectedWeek = state.week, onSelectWeek = onSelectWeek)
 
         CategoryFilterRow(
@@ -130,68 +267,191 @@ fun WeekScreen(
             onToggle = onToggleType
         )
 
-        if (!state.connected && !state.lms.connected && !state.lib.connected) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = colors.surface,
-                border = BorderStroke(1.dp, colors.line),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = "هنوز به سامانه‌های دانشگاه متصل نشده‌اید",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = colors.ink
-                    )
-                    Text(
-                        text = "برای آوردن خودکار برنامه غذا، استخر، درس‌ها و کتابخانه، راهنمای گام‌به‌گام اتصال را باز کنید.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.muted
-                    )
-                    Button(
-                        onClick = onOpenConnectionGuide,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                            .testTag("week_open_guide_button"),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.accent,
-                            contentColor = colors.accentInk
-                        )
-                    ) {
-                        Text("شروع اتصال گام‌به‌گام", style = MaterialTheme.typography.labelLarge)
-                    }
-                }
-            }
-        } else if (state.imports.isEmpty() && state.connected) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = colors.surface,
-                border = BorderStroke(1.dp, colors.line),
-                modifier = Modifier.fillMaxWidth()
+        // 3. Emerald Overview Card + 3 Bento Metric Tiles (matching Performance section in template)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(colors.ok)
+            )
+            Text(
+                text = "خلاصه هفته و وضعیت",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = colors.ink
+            )
+        }
+
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, colors.okBorder),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .background(Brush.verticalGradient(listOf(colors.okBg, colors.okBgEnd)))
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "هنوز چیزی از سایت خوانده نشده است. دکمه به‌روزرسانی بالای صفحه را بزنید.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.muted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp)
+                    text = if (connectedCount > 0) "کل برنامه‌های هفته جاری" else "آماده اتصال به سامانه‌های دانشگاه",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.muted
+                )
+                Text(
+                    text = if (connectedCount > 0) {
+                        "${PersianCalendar.faDigits(allEvents.size + nBooks)} رویداد"
+                    } else {
+                        "اتصال از بخش تنظیمات"
+                    },
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = colors.ok,
+                    textAlign = TextAlign.Center
+                )
+                val syncSub = when {
+                    ui.foodBusy || ui.lmsBusy || ui.libBusy -> "در حال همگام‌سازی خودکار…"
+                    state.lastSync > 0L -> "آخرین همگام‌سازی: ${PersianCalendar.pfShortSync(state.lastSync)}"
+                    else -> "برای دریافت رزرو غذا، درس‌ها و کتاب‌ها به تنظیمات بروید"
+                }
+                Text(
+                    text = syncSub,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.ink.copy(alpha = 0.8f),
+                    textAlign = TextAlign.Center
                 )
             }
         }
 
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            BentoStatTile(
+                label = "غذا و ورزش",
+                value = PersianCalendar.faDigits(foodSportWeekCount),
+                caption = "رزرو هفته",
+                onClick = { onGoToDay(todayIdx) },
+                modifier = Modifier.weight(1f),
+                tag = "bento_food"
+            )
+            BentoStatTile(
+                label = "درس و آزمون",
+                value = PersianCalendar.faDigits(upcomingLmsCount),
+                caption = if (state.lms.connected) "در پیش‌رو" else "متصل نیست",
+                onClick = onGoLms,
+                modifier = Modifier.weight(1f),
+                tag = "bento_lms"
+            )
+            BentoStatTile(
+                label = "کتابخانه",
+                value = PersianCalendar.faDigits(activeBooksCount),
+                caption = if (state.lib.connected) "امانت فعال" else "متصل نیست",
+                onClick = onGoBooks,
+                modifier = Modifier.weight(1f),
+                tag = "bento_books"
+            )
+        }
+
+        // 4. Settings shortcut card + Lavender pill CTA when not yet connected
+        if (connectedCount < 3) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = colors.surface,
+                border = BorderStroke(1.dp, colors.line),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable(onClick = onGoSettings)
+                    .testTag("week_open_settings_card")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = "اتصال و مدیریت سامانه‌ها در تنظیمات",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.ink
+                        )
+                        Text(
+                            text = "سلف، کورسز و کتابخانه را مرحله به مرحله با راهنما متصل کنید",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.muted
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = "رفتن به تنظیمات",
+                        tint = colors.accent
+                    )
+                }
+            }
+
+            if (connectedCount == 0) {
+                Surface(
+                    shape = CircleShape,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = onGoSettings)
+                        .testTag("week_open_guide_button")
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(colors.lavenderSoft, colors.accent)
+                                )
+                            )
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "تنظیم اتصال سامانه‌ها",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.lavenderInk
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Surface(
+                            shape = CircleShape,
+                            color = colors.bg.copy(alpha = 0.88f)
+                        ) {
+                            Text(
+                                text = "۰ از ۳",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.accent,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 5. Weekly Timetable Grid
         Surface(
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(18.dp),
             color = colors.surface,
             border = BorderStroke(1.dp, colors.line),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column {
-                // Header row
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Box(modifier = Modifier.width(axisWidth))
                     for (d in 0 until 7) {
@@ -200,7 +460,7 @@ fun WeekScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .clickable { onGoToDay(d) }
-                                .padding(top = 6.dp, bottom = 5.dp)
+                                .padding(top = 8.dp, bottom = 6.dp)
                                 .testTag("week_day_header_$d"),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
@@ -229,7 +489,6 @@ fun WeekScreen(
                 }
                 HorizontalDivider(color = colors.line)
 
-                // Deadlines / All-day windows row
                 val showBooksRow = (ui.visibleTypes[EventType.BOOK] != false) && nBooks > 0
                 val filteredWins = lmsWeek.allday.map { dayItems ->
                     dayItems.filter { ui.visibleTypes[ScheduleEngine.lmsType(it)] != false }
@@ -274,7 +533,7 @@ fun WeekScreen(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .clip(RoundedCornerShape(5.dp))
+                                            .clip(RoundedCornerShape(6.dp))
                                             .background(bColors.bg)
                                             .clickable { onDayDeadlinesClick(d) }
                                             .padding(vertical = 2.dp),
@@ -299,7 +558,7 @@ fun WeekScreen(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .clip(RoundedCornerShape(5.dp))
+                                            .clip(RoundedCornerShape(6.dp))
                                             .background(wColors.bg)
                                             .clickable { onDayDeadlinesClick(d) }
                                             .padding(vertical = 2.dp),
@@ -321,9 +580,7 @@ fun WeekScreen(
                     HorizontalDivider(color = colors.line)
                 }
 
-                // Grid body
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    // Time axis
                     Box(
                         modifier = Modifier
                             .width(axisWidth)
@@ -342,7 +599,6 @@ fun WeekScreen(
                         }
                     }
 
-                    // 7 day columns
                     for (d in 0 until 7) {
                         val isToday = d == weekWin.todayIndex
                         val dayEvents = shownEvents.filter { it.day == d }
@@ -387,7 +643,7 @@ fun WeekScreen(
                                         .width(maxOf(10.dp, laneW - 2.dp))
                                         .height(hDp)
                                         .alpha(if (ev.color == "orange") 0.55f else 1f)
-                                        .clip(RoundedCornerShape(5.dp))
+                                        .clip(RoundedCornerShape(6.dp))
                                         .background(evColors.bg)
                                         .clickable { onEventClick(ev) }
                                         .padding(horizontal = 3.dp, vertical = 2.dp)
@@ -435,5 +691,53 @@ fun WeekScreen(
             }
         }
         Spacer(Modifier.height(72.dp))
+    }
+}
+
+@Composable
+private fun BentoStatTile(
+    label: String,
+    value: String,
+    caption: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tag: String
+) {
+    val colors = LocalAutColors.current
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.line),
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .testTag(tag)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = colors.ink,
+                maxLines = 1
+            )
+            Text(
+                text = caption,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }

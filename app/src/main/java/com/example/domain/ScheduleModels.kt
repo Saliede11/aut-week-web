@@ -196,7 +196,7 @@ data class ChatConfig(
 @Serializable
 data class AppState(
     val connected: Boolean = false,
-    val onboardingDismissed: Boolean = false,
+    val onboardingDismissed: Boolean = true,
     val lastSync: Long = 0L,
     val imports: List<ImportedPlace> = emptyList(),
     val personal: List<PersonalEvent> = emptyList(),
@@ -204,7 +204,7 @@ data class AppState(
     val week: Int = 0,
     val places: List<String> = DEFAULT_PLACES,
     val log: List<String> = emptyList(),
-    val theme: String = ThemeMode.SYSTEM.key,
+    val theme: String = ThemeMode.DARK.key,
     val lib: LibraryState = LibraryState(),
     val lms: LmsState = LmsState(),
     val notes: Map<String, EventNote> = emptyMap(),

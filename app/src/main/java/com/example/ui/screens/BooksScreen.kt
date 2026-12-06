@@ -62,7 +62,7 @@ fun BooksScreen(
     ) {
         if (!state.lib.connected) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = colors.surface,
                 border = BorderStroke(1.dp, colors.line),
                 modifier = Modifier.fillMaxWidth()
@@ -78,15 +78,16 @@ fun BooksScreen(
                         color = colors.muted
                     )
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = colors.today,
+                        shape = RoundedCornerShape(12.dp),
+                        color = colors.surfaceElevated,
+                        border = BorderStroke(1.dp, colors.lineSoft),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
                             modifier = Modifier.padding(10.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text("مراحل اتصال (بسیار ساده):", style = MaterialTheme.typography.labelLarge, color = colors.ink)
+                            Text("مراحل اتصال (بسیار ساده):", style = MaterialTheme.typography.labelLarge, color = colors.accent)
                             Text("۱. دکمه پایین را بزنید و گزینه «ورود به سیستم» را انتخاب کنید.", style = MaterialTheme.typography.bodySmall, color = colors.ink)
                             Text("۲. نام کاربری، رمز کتابخانه و کد امنیتی داخل عکس را وارد کنید.", style = MaterialTheme.typography.bodySmall, color = colors.ink)
                             Text("۳. پس از ورود به صفحه کاربری، برنامه خودکار کتاب‌ها را می‌خواند.", style = MaterialTheme.typography.bodySmall, color = colors.ink)
@@ -98,10 +99,10 @@ fun BooksScreen(
                             .fillMaxWidth()
                             .height(48.dp)
                             .testTag("lib_login_button"),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = CircleShape,
                         colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.accentInk)
                     ) {
-                        Text("ورود به کتابخانه", style = MaterialTheme.typography.labelLarge)
+                        Text("ورود به کتابخانه", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     }
                     if (ui.libNote.isNotBlank()) {
                         Text(ui.libNote, style = MaterialTheme.typography.bodySmall, color = colors.muted)

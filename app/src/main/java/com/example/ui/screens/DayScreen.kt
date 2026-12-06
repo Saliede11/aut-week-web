@@ -124,27 +124,27 @@ fun DayScreen(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .clickable { onSelectDay(d) }
                         .testTag("day_strip_$d"),
-                    shape = RoundedCornerShape(10.dp),
-                    color = if (selected) colors.accent else colors.surface,
-                    border = BorderStroke(1.dp, if (selected) colors.accent else colors.line)
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (selected) colors.accentContainer else colors.surface,
+                    border = BorderStroke(1.dp, if (selected) colors.accentBorder else colors.line)
                 ) {
                     Column(
-                        modifier = Modifier.padding(vertical = 6.dp),
+                        modifier = Modifier.padding(vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
                             text = PersianCalendar.DAYS_SHORT[d],
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (selected) colors.accentInk.copy(alpha = 0.85f) else colors.muted
+                            color = if (selected) colors.accent else colors.muted
                         )
                         Text(
                             text = PersianCalendar.pfDayNum(weekWin.days[d]),
                             style = MaterialTheme.typography.titleMedium,
                             color = when {
-                                selected -> colors.accentInk
+                                selected -> colors.ink
                                 isToday -> colors.accent
                                 else -> colors.ink
                             }
@@ -221,7 +221,7 @@ fun DayScreen(
 
         if (rows.isEmpty() && dayDeadlines.isEmpty() && dayWindows.isEmpty()) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = colors.surface,
                 border = BorderStroke(1.dp, colors.line),
                 modifier = Modifier.fillMaxWidth()

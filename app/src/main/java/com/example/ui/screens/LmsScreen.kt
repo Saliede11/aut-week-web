@@ -67,7 +67,7 @@ fun LmsScreen(
     ) {
         if (!state.lms.connected) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = colors.surface,
                 border = BorderStroke(1.dp, colors.line),
                 modifier = Modifier.fillMaxWidth()
@@ -83,15 +83,16 @@ fun LmsScreen(
                         color = colors.muted
                     )
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = colors.today,
+                        shape = RoundedCornerShape(12.dp),
+                        color = colors.surfaceElevated,
+                        border = BorderStroke(1.dp, colors.lineSoft),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
                             modifier = Modifier.padding(10.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text("مراحل اتصال (بسیار ساده):", style = MaterialTheme.typography.labelLarge, color = colors.ink)
+                            Text("مراحل اتصال (بسیار ساده):", style = MaterialTheme.typography.labelLarge, color = colors.accent)
                             Text("۱. دکمه «ورود به سامانهٔ درس‌ها» را بزنید (فیلترشکن خاموش باشد).", style = MaterialTheme.typography.bodySmall, color = colors.ink)
                             Text("۲. در صفحه کورسز چیزی تایپ نکنید؛ دکمه «ورود با سامانه یکپارچه» را بزنید.", style = MaterialTheme.typography.bodySmall, color = colors.ink)
                             Text("۳. پس از ورود، برنامه خودش درس‌ها و مهلت‌ها را می‌خواند و برمی‌گردد.", style = MaterialTheme.typography.bodySmall, color = colors.ink)
@@ -103,10 +104,10 @@ fun LmsScreen(
                             .fillMaxWidth()
                             .height(48.dp)
                             .testTag("lms_login_button"),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = CircleShape,
                         colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.accentInk)
                     ) {
-                        Text("ورود به سامانهٔ درس‌ها", style = MaterialTheme.typography.labelLarge)
+                        Text("ورود به سامانهٔ درس‌ها", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     }
                     if (ui.lmsNote.isNotBlank()) {
                         Text(ui.lmsNote, style = MaterialTheme.typography.bodySmall, color = colors.muted)

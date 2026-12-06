@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -73,7 +74,7 @@ fun ChatScreen(
         when {
             !unlocked -> {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = colors.surface,
                     border = BorderStroke(1.dp, colors.line),
                     modifier = Modifier.fillMaxWidth()
@@ -94,10 +95,10 @@ fun ChatScreen(
                                 .fillMaxWidth()
                                 .height(48.dp)
                                 .testTag("chat_go_settings"),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = CircleShape,
                             colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.accentInk)
                         ) {
-                            Text("رفتن به تنظیمات")
+                            Text("رفتن به تنظیمات", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -105,7 +106,7 @@ fun ChatScreen(
 
             !state.chat.consent -> {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = colors.surface,
                     border = BorderStroke(1.dp, colors.line),
                     modifier = Modifier.fillMaxWidth()
@@ -136,10 +137,10 @@ fun ChatScreen(
                                 .fillMaxWidth()
                                 .height(48.dp)
                                 .testTag("chat_consent_button"),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = CircleShape,
                             colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.accentInk)
                         ) {
-                            Text("می‌پذیرم و وارد می‌شوم")
+                            Text("می‌پذیرم و وارد می‌شوم", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
