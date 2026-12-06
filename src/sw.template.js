@@ -11,9 +11,13 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   if (r.mode === 'navigate') {
-    // always try the network first so a new version shows up; fall back to the saved copy when offline
-    e.respondWith(fetch(r).catch(() => caches.match('index.html')));
+    e.respondWith(fetch(r, { cache: 'no-cache' }).catch(() => caches.match('index.html')));
     return;
   }
-  e.respondWith(caches.match(r, { ignoreSearch: true }).then(hit => hit || fetch(r)));
+  const path = new URL(r.url).pathname;
+  if (path.endsWith('.js') || path.endsWith('.webmanifest')) {
+    e.respondWith(fetch(r, { cache: 'no-cache' }).catch(() => caches.match(r)));
+    return;
+  }
+  e.respondWith(caches.match(r).then(hit => hit || fetch(r)));
 });
