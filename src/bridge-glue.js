@@ -1,7 +1,6 @@
-
 /*
- * Connector glue. This file is appended to sync.js; the whole thing is loaded into the reservation site's page
- * by the user's bookmark. It talks only to the AutWeek app tab it opens itself.
+ * Connector glue. This file is appended to sync/library/lms scripts; loaded inside the portal page
+ * by the user's bookmark. Communicates strictly via postMessage with the app tab it opens.
  */
 (function () {
   var cs = document.currentScript;
@@ -10,13 +9,12 @@
   var APP = new URL(base).origin;
   var IS_LIB = location.host === 'digitallib.aut.ac.ir', IS_LMS = location.host === 'courses.aut.ac.ir';
   if (location.host !== 'food.aut.ac.ir' && !IS_LIB && !IS_LMS) {
-    alert('AutWeek: open the reservation site (food.aut.ac.ir), the library (digitallib.aut.ac.ir) or the course site (courses.aut.ac.ir) and sign in first.');
+    alert('برنامه هفتگی: لطفاً ابتدا یکی از سایت‌های دانشگاه (food.aut.ac.ir، courses.aut.ac.ir یا digitallib.aut.ac.ir) را باز کنید، وارد شوید و سپس این میان‌بر را بزنید.');
     return;
   }
   var TARGET = IS_LIB ? 'lib' : IS_LMS ? 'lms' : 'food';
-  // the bookmark opens the app tab itself (inside the tap, so pop-up blockers allow it)
   var w = window.__awW || window.open(base + '?bridge=' + Date.now(), 'autweek-app');
-  if (!w) { alert('AutWeek: the new tab was blocked. Allow pop-ups for this site and try again.'); return; }
+  if (!w) { alert('برنامه هفتگی: مرورگر جلوی باز شدن تب جدید را گرفت. اجازه Pop-up را بدهید و دوباره میان‌بر را بزنید.'); return; }
   function send(o) { try { o.aw = 1; o.target = TARGET; w.postMessage(o, APP); } catch (e) {} }
 
   var started = false;
@@ -37,7 +35,7 @@
         else send({ t: 'result', data: r });
         return;
       }
-      send({ t: 'progress', msg: window.__syncProg ? 'در حال خواندن: ' + window.__syncProg : 'در حال خواندن رزروها…' });
+      send({ t: 'progress', msg: window.__syncProg ? 'در حال خواندن: ' + window.__syncProg : 'در حال خواندن اطلاعات…' });
       if (++n > 400) { send({ t: 'error', code: 'FAIL', msg: 'زمان به‌روزرسانی تمام شد' }); return; }
       setTimeout(poll, 800);
     })();

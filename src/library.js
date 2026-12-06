@@ -1,14 +1,5 @@
 /*
- * Library sync. Runs inside the library site's own page (digitallib.aut.ac.ir, same origin, the user's own login).
- * READ ONLY. The only thing this script ever clicks is the site's «مدارک امانتی» menu item, which opens the
- * user's loan list (a plain GET request the site sends itself). It never calls any renew / delete / print function.
- *
- * Site facts (from the page code the user sent):
- *  - Loan list = table#LendDocsList; one tr per book with attributes title, barcode, doccopycode.
- *  - Columns (matched by their header text, not by position): عنوان مدرك, باركد, محل نگهداري (faculty / library branch),
- *    تاريخ (loan date), مدت (days), تاريخ بازگشت (due date), مدت تاخير, تعداد رزرو, ...
- *  - The list comes from ShowDetail_UserInfo.aspx as JSON {"arrayborrow":[{DocCopyCode, ...}]}; if it carries a
- *    renewal counter we pick it up, otherwise the app counts renewals itself.
+ * Library sync. Runs inside digitallib.aut.ac.ir (READ ONLY).
  */
 (function () {
   var DENY = /renew|extend|tamdid|delete|remove|cancel|reserve|borrow|lend|return|receipt|print|pay/i;
@@ -16,7 +7,6 @@
 
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function clean(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
-  // the site writes Arabic yeh / kaf; the app uses Persian ones
   function norm(s) { return clean(String(s == null ? '' : s).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/‌/g, ' ')); }
   function enDigits(s) {
     return String(s).replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06f0); })
@@ -71,7 +61,6 @@
     return null;
   }
 
-  // the menu item that opens the loan list: smallest element whose whole text is «مدارک امانتی»
   function findMenu(skip) {
     var all = [];
     docs().forEach(function (d) {
@@ -142,7 +131,6 @@
     return books;
   }
 
-  // renewal counter from the JSON the site itself loaded (field name is detected, not assumed)
   function addRenewCounts(books, res) {
     var j = window.__libJson;
     if (!j || typeof j !== 'object') return;
@@ -178,7 +166,6 @@
         var tbl = await waitFor(function () { return findTable() || findMenu([]); }, 20000);
         var clicked = [];
         if (tbl && tbl.tagName !== 'TABLE') {
-          // menu found, table not there yet: open the loan list the way the user would
           window.__syncProg = 'در حال خواندن مدارک امانتی';
           for (var attempt = 0; attempt < 3 && !findTable(); attempt++) {
             var m = findMenu(clicked) || findMenu([]);
@@ -190,7 +177,6 @@
           tbl = findTable();
         }
         if (!tbl || tbl.tagName !== 'TABLE') {
-          // an empty loan list may come back as JSON with no table
           if (window.__libJson && Array.isArray(window.__libJson.arrayborrow) && window.__libJson.arrayborrow.length === 0) {
             window.__syncRes = { syncedAt: Date.now(), books: [] };
             return;
@@ -210,6 +196,5 @@
     })();
   };
 
-  // exposed for offline tests only
   window.__parseLibTable = parseTable;
 })();

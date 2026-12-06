@@ -1,16 +1,6 @@
 /*
  * Runs inside the reservation site's own page (same origin, the user's own login session).
  * READ ONLY: only view endpoints are called (the same ones the site's week buttons use).
- *
- * Site facts (from the structure analysis report):
- *  - The server remembers which week the session is looking at. GetCurrentReservePage always
- *    resets to the current week; GetNextReservePage / GetPreReservePage move relative to the
- *    remembered week. So every place starts with GetCurrentReservePage and ends the run on it.
- *  - Every response contains the 7 Jalali dates of its week (#TopDateDiv), so a week is identified
- *    by its dates, never by guessing which week the server happened to return.
- *  - Summary table: td.summeryTd per (meal/session row x day); colour class background-<colour>
- *    and a tooltip ("خالی", "فرستاده نشده", "دریافت شده", ...).
- *  - Desktop view lists checkboxes per day/meal; a checked one is the food that is reserved.
  */
 (function () {
   var ALLOWED = [
@@ -53,7 +43,6 @@
 
   var DATE_RE = /(1[34]\d\d)\/(\d\d)\/(\d\d)/;
 
-  // The 7 Jalali dates of the week, Saturday first, or null.
   function weekDates(doc) {
     var out = [];
     doc.querySelectorAll('#TopDateDiv .backWeek1').forEach(function (el) {
@@ -70,7 +59,6 @@
     return out.length === 7 ? out : null;
   }
 
-  // Foods that are ticked in the desktop view, keyed "date|meal name".
   function reservedFoods(doc) {
     var map = {};
     var dv = doc.querySelector('.DesktopView');
@@ -99,7 +87,6 @@
     return map;
   }
 
-  // -> { dates, start, items } or null when the response has no reservation table.
   function parseWeek(text) {
     var doc = new DOMParser().parseFromString(htmlOf(text), 'text/html');
     var table = doc.querySelector('table.summeryTable');
@@ -145,7 +132,6 @@
           try {
             var base = { personGroupId: String(p.group), restId: String(p.rest), isKiosk: 'false' };
             lastBase = base;
-            // same first step the site itself takes when a group is chosen
             if (lastGroup !== p.group) {
               await post('/Reserves/GetRestaurantByPersonGroup', { personGroupId: String(p.group) });
               lastGroup = p.group;
@@ -177,7 +163,6 @@
           }
           await sleep(300);
         }
-        // leave the site's own week view on the current week
         if (lastBase) {
           try { await post('/Reserves/GetCurrentReservePage', lastBase); } catch (e) {}
         }
@@ -188,6 +173,5 @@
     })();
   };
 
-  // exposed for offline tests only
   window.__parseWeek = parseWeek;
 })();

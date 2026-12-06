@@ -1,10 +1,5 @@
 /*
  * Encrypted hand-over between the browser tab that reads the university site and the Telegram Mini App.
- *  - The Mini App makes a pairing id (p) and a secret key (k) and passes both to the browser inside the link's #fragment
- *    (a fragment is never sent to any server).
- *  - The browser tab encrypts the data with k (AES-GCM) and puts the encrypted package in the server's box under p.
- *  - The Mini App takes the package out, decrypts it with k and tells the server to delete it.
- * The server only ever sees p and unreadable bytes, and drops them after 30 minutes.
  */
 (function () {
   var URL_ = window.__CHAT_URL || 'https://aut-week-chat.sam-smit-1998.workers.dev';
@@ -35,7 +30,6 @@
   function gzip(bytes) { return typeof CompressionStream === 'function' ? pipe(bytes, new CompressionStream('gzip')).then(function (z) { return { flag: 1, data: z }; }) : Promise.resolve({ flag: 0, data: bytes }); }
   function gunzip(bytes) { return pipe(bytes, new DecompressionStream('gzip')); }
 
-  // object -> encrypted text; text -> object
   function seal(pair, obj) {
     return gzip(enc.encode(JSON.stringify(obj))).then(function (z) {
       var plain = new Uint8Array(z.data.length + 1); plain[0] = z.flag; plain.set(z.data, 1);

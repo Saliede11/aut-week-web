@@ -1,12 +1,5 @@
 /*
- * Web edition: gives the shared UI the same `Native` object the Android / iOS apps have.
- *
- * How data gets in (nothing ever goes through a server):
- *  1. The user opens food.aut.ac.ir in their own browser and signs in.
- *  2. They tap the AutWeek bookmark ("connector"). It runs bridge-xxxx.js INSIDE the site's page
- *     (same origin, the user's own session) and opens this app in a new tab.
- *  3. This tab asks the site tab for the data with window.postMessage and only accepts answers that come
- *     from https://food.aut.ac.ir and from the tab that opened it.
+ * Web & Telegram Mini App adapter: provides the unified `Native` bridge for the UI.
  */
 (function () {
   var FOOD = 'https://food.aut.ac.ir';
@@ -15,15 +8,26 @@
   var KEY = 'aut-weekly-planner-web-state';
   var ua = navigator.userAgent || '';
   var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /Android/i.test(ua);
 
-  // ---- Telegram Mini App?  (Telegram's own script, loaded only when launched from Telegram, provides window.Telegram.WebApp)
+  // ---- Telegram Mini App integration
   var TGW = null;
-  try { if (window.Telegram && Telegram.WebApp && typeof Telegram.WebApp.initData === 'string' && Telegram.WebApp.initData.length > 20) TGW = Telegram.WebApp; } catch (e) {}
+  try {
+    if (window.Telegram && Telegram.WebApp && typeof Telegram.WebApp.initData === 'string' && Telegram.WebApp.initData.length > 20) {
+      TGW = Telegram.WebApp;
+    }
+  } catch (e) {}
   if (TGW) {
-    try { TGW.ready(); TGW.expand(); if (TGW.isVersionAtLeast && TGW.isVersionAtLeast('7.7') && TGW.disableVerticalSwipes) TGW.disableVerticalSwipes(); } catch (e) {}
+    try {
+      TGW.ready();
+      TGW.expand();
+      if (TGW.isVersionAtLeast && TGW.isVersionAtLeast('7.7') && TGW.disableVerticalSwipes) {
+        TGW.disableVerticalSwipes();
+      }
+    } catch (e) {}
   }
 
-  // ---- browser tab paired with a Mini App (link made by the Mini App: ...#tg=<pairing id>.<key>)
+  // ---- Browser tab paired with a Telegram Mini App (...#tg=<pair.p>.<pair.k>)
   var PAIR_KEY = 'aw-pair', pairedNow = false;
   if (!TGW && window.AwRelay) {
     var fp = window.AwRelay.parseFragment(location.hash);
@@ -45,7 +49,11 @@
     var pair = getPair(); if (!pair || !window.AwRelay) return;
     var st; try { st = JSON.parse(localStorage.getItem(KEY) || ''); } catch (e) { return; }
     if (!st) return;
-    var snap = { v: 1, at: Date.now(), connected: !!st.connected, lastSync: st.lastSync || 0, imports: st.imports || [], lib: st.lib || null, lms: st.lms || null };
+    var snap = {
+      v: 1, at: Date.now(),
+      connected: !!st.connected, lastSync: st.lastSync || 0, imports: st.imports || [],
+      lib: st.lib || null, lms: st.lms || null
+    };
     window.AwRelay.seal(pair, snap).then(function (b) { return window.AwRelay.put(pair, b); }).then(function (r) {
       emit({ t: 'tgpush', ok: !!r.ok, error: r.ok ? '' : String((r.body && r.body.error) || 'network') });
     }).catch(function () { emit({ t: 'tgpush', ok: false, error: 'crypto' }); });
@@ -60,7 +68,7 @@
   function watchdog(ms) {
     clearTimeout(timer);
     timer = setTimeout(function () {
-      emit({ t: 'error', code: 'NETWORK', msg: 'میان‌بر در صفحهٔ سایت پاسخ نداد. تب سایت رزرو را بررسی کنید و دوباره میان‌بر را بزنید.' });
+      emit({ t: 'error', code: 'NETWORK', msg: 'میان‌بر در صفحهٔ سایت پاسخ نداد. تب سایت دانشگاه را بررسی کنید و دوباره میان‌بر را بزنید.' });
     }, ms);
   }
 
@@ -87,27 +95,47 @@
       try { localStorage.setItem(KEY, String(s)); } catch (e) {}
       if (pendingPush) { clearTimeout(pushT); pushT = setTimeout(function () { pendingPush = false; pushNow(); }, 700); }
     },
-    version: function () { return '0.9 (' + (TGW ? 'tg' : 'web') + ')'; },
+    version: function () { return '1.0 (' + (TGW ? 'tg' : 'web') + ')'; },
     platform: function () { return TGW ? (TGW.platform === 'ios' ? 'ios' : 'android') : (ios ? 'ios' : 'android'); },
+    deviceKind: function () { return ios ? 'ios' : android ? 'android' : 'desktop'; },
     tg: !!TGW,
     tgInit: function () { return TGW ? TGW.initData : ''; },
-    tgMeta: function () { return TGW ? { platform: String(TGW.platform || 'tg'), os: 'TG ' + String(TGW.version || ''), app: '0.9' } : null; },
+    tgMeta: function () { return TGW ? { platform: String(TGW.platform || 'tg'), os: 'TG ' + String(TGW.version || ''), app: '1.0' } : null; },
     tgDark: function () { return !!TGW && TGW.colorScheme === 'dark'; },
     tgOpenLink: function (u) { try { TGW.openLink(String(u)); return true; } catch (e) { return false; } },
+    tgHaptic: function (kind) {
+      try {
+        if (TGW && TGW.HapticFeedback) {
+          if (kind === 'success' || kind === 'error' || kind === 'warning') TGW.HapticFeedback.notificationOccurred(kind);
+          else TGW.HapticFeedback.impactOccurred('light');
+        }
+      } catch (e) {}
+    },
     tgPaired: function () { return !TGW && !!getPair(); },
     tgJustPaired: function () { var v = pairedNow; pairedNow = false; return v; },
     tgUnpair: function () { try { localStorage.removeItem(PAIR_KEY); } catch (e) {} },
-    setTheme: function () {},
+    setTheme: function (dark) {
+      try {
+        var bg = dark ? '#0a0b10' : '#f4f5fa';
+        var bar = dark ? '#151620' : '#ffffff';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', bg);
+        if (TGW) {
+          if (TGW.setHeaderColor) TGW.setHeaderColor(bg);
+          if (TGW.setBackgroundColor) TGW.setBackgroundColor(bg);
+          if (TGW.setBottomBarColor) TGW.setBottomBarColor(bar);
+        }
+      } catch (e) {}
+    },
     bridgeMode: function () { return isBridge; },
     openLogin: function (u) { try { window.open(String(u || FOOD + '/'), '_blank'); } catch (e) {} },
     startSync: function (j) {
       if (!isBridge || !window.opener) {
-        emit({ t: 'error', code: 'NOBRIDGE', msg: 'برای به‌روزرسانی، میان‌بر را در صفحهٔ سایت رزرو بزنید.' });
+        emit({ t: 'error', code: 'NOBRIDGE', msg: 'برای به‌روزرسانی، میان‌بر را در صفحهٔ سایت دانشگاه بزنید.' });
         return;
       }
       var places = [];
       try { places = JSON.parse(j); } catch (e) {}
-      // the connector may still be loading in the site tab, so ask again until it answers
       var tries = 0;
       (function hello() {
         if (gotReply || ++tries > 30) return;
@@ -123,7 +151,6 @@
     logoutSite: function () {},
     analyze: function () { emit({ t: 'error', code: 'FAIL', msg: 'تحلیل ساختار فقط در اپ اندروید ممکن است.' }); },
     logout: function () {},
-    // the bookmark (javascript: URL) that loads the connector, pinned to its exact content with SRI
     bridgeCode: function () {
       var m = document.querySelector('meta[name="aw-bridge"]');
       if (!m) return '';

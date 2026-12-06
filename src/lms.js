@@ -1,10 +1,5 @@
 /*
- * Course site (Moodle, courses.aut.ac.ir) sync. Runs inside the site's own page (same origin, the user's own login).
- * READ ONLY. It sends exactly three kinds of POST, the same ones the site's own calendar / "my courses" screens send,
- * all of them "get" functions of Moodle's web-service gateway:
- *    core_calendar_get_calendar_monthly_view, core_calendar_get_calendar_upcoming_view,
- *    core_course_get_enrolled_courses_by_timeline_classification
- * Every event carries a Unix timestamp, so no date text is parsed.
+ * Course site (Moodle, courses.aut.ac.ir) sync (READ ONLY).
  */
 (function () {
   var ALLOWED = [
@@ -40,7 +35,6 @@
     return x.data;
   }
 
-  // current Jalali year / month, from the browser's own calendar
   function jalaliNow(offsetMonths) {
     var parts = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
     var y = 0, m = 0;
@@ -49,7 +43,6 @@
     return { year: Math.floor(t / 12), month: (t % 12) + 1 };
   }
 
-  // every object that looks like a calendar event, wherever it sits in the response
   function collectEvents(node, out, seen) {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) { node.forEach(function (n) { collectEvents(n, out, seen); }); return; }
@@ -137,7 +130,6 @@
           await sleep(250);
         }
         if (!res.months.length) {
-          // the monthly view failed everywhere: try the short "upcoming" view
           try {
             var u = await call('core_calendar_get_calendar_upcoming_view', { courseid: 1, categoryid: 0 });
             collectEvents(u, events, seen);
@@ -163,5 +155,5 @@
     })();
   };
 
-  window.__lmsBuild = build; window.__lmsCollect = collectEvents; // offline tests only
+  window.__lmsBuild = build; window.__lmsCollect = collectEvents;
 })();
