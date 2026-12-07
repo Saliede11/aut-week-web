@@ -63,6 +63,7 @@ for n in (180, 192, 512):
     shutil.copyfile('%s/icons/icon-%d.png' % (SRC, n), '%s/icons/icon-%d.png' % (OUT, n))
 
 # --- page
+sync_url = os.environ.get('SYNC_API_URL', '').strip().rstrip('/')
 asset_ver = hashlib.sha256(read(OUT + '/relay.js', 'rb') + read(OUT + '/web-adapter.js', 'rb')).hexdigest()[:8]
 html = read(SRC + '/index.html')
 extra = (
@@ -70,10 +71,11 @@ extra = (
     '<link rel="manifest" href="manifest.webmanifest">\n'
     '<link rel="apple-touch-icon" href="icons/icon-180.png">\n'
     '<meta name="theme-color" content="#0a0b10">\n'
+    '<script>window.__SYNC_URL=%s;</script>\n'
     '<script>if(/tgWebApp(Data|Version|Platform)=/.test(location.hash)||window.TelegramWebviewProxy){document.write(\'<script src="https://telegram.org/js/telegram-web-app.js"><\\/script>\')}</script>\n'
     '<script src="relay.js?v=%s"></script>\n'
     '<script src="web-adapter.js?v=%s"></script>\n'
-) % (bridge_name, sri, asset_ver, asset_ver)
+) % (bridge_name, sri, json.dumps(sync_url), asset_ver, asset_ver)
 marker = '<title>برنامه هفتگی</title>'
 assert html.count(marker) == 1, 'title marker not found'
 html = html.replace(marker, marker + '\n' + extra, 1)
