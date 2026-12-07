@@ -1,0 +1,16 @@
+services:
+  aut-sync:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    container_name: aut-week-sync
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8787:8787"
+    volumes:
+      - vault_data:/data/vault
+
+volumes:
+  vault_data:
