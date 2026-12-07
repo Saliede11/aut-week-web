@@ -912,6 +912,39 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
   padding: 6px 14px;
   border-radius: 999px;
 }
+.capbox {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 74px;
+}
+.capbox img {
+  max-width: 100%;
+  max-height: 86px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.chk {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.5;
+}
+.chk input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--accent);
+}
 
 /* Bottom Navigation Bar */
 .tabs {
@@ -1259,7 +1292,7 @@ let state = {
   lms: { connected: false, lastSync: 0, items: [], courses: [] },
   notes: {}, noteSeq: 0,
   auto: { food: true, lib: false, lms: true },
-  credUser: {}, chat: { consent: false, token: '', nick: '' }, tgPair: null
+  credUser: {}, chat: { consent: false, token: '', nick: '' }, tgPair: null, syncUrl: ''
 };
 try {
   const raw = NATIVE ? Native.getState() : localStorage.getItem(KEY);
@@ -1273,8 +1306,11 @@ try {
     if (!state.auto || typeof state.auto !== 'object') state.auto = { food: true, lib: false, lms: true };
     if (!state.credUser || typeof state.credUser !== 'object') state.credUser = {};
     if (!state.chat || typeof state.chat !== 'object') state.chat = { consent: false, token: '', nick: '' };
+    if (typeof state.syncUrl !== 'string') state.syncUrl = '';
   }
 } catch (e) {}
+const getSyncUrl = () => String(window.__SYNC_URL || state.syncUrl || '').trim().replace(/\/+$/, '');
+const hasDirectSync = () => !!(WEB && getSyncUrl());
 function save() { try { const s = JSON.stringify(state); if (NATIVE) Native.setState(s); else localStorage.setItem(KEY, s); } catch (e) {} }
 function addLog(msg) {
   const d = new Date(), z = n => String(n).padStart(2, '0');
@@ -1608,11 +1644,11 @@ function libStrip() {
 function viewBooks() {
   if (!libOn()) {
     return '<div class="card sec"><h2>کتاب‌های امانتی</h2><p>با اتصال به کتابخانه دانشگاه، فهرست کتاب‌های امانتی و مهلت بازگشت هر کدام خودکار خوانده می‌شود. برنامه فقط می‌خواند و هیچ تمدید یا رزروی انجام نمی‌دهد.</p>' +
-      '<div class="guide-box"><h3>مراحل اتصال (فوق‌العاده ساده):</h3>' +
-      '<ol class="steps"><li><i>۱</i><span>دکمه زیر را بزنید تا راهنمای سریع اتصال باز شود.</span></li>' +
-      '<li><i>۲</i><span>در مرورگر وارد سایت کتابخانه شوید (نام کاربری + رمز + کد امنیتی داخل عکس).</span></li>' +
-      '<li><i>۳</i><span>پس از ورود، میان‌بر ذخیره شده را بزنید تا کتاب‌ها مستقیم وارد برنامه شوند.</span></li></ol></div>' +
-      '<button class="btn" type="button" data-act="liblogin">' + (WEB ? 'راهنمای اتصال به کتابخانه' : 'ورود به کتابخانه') + '</button><div class="msg" aria-live="polite">' + esc(libNote) + '</div></div>';
+      '<div class="guide-box"><h3>مراحل اتصال مستقیم:</h3>' +
+      '<ol class="steps"><li><i>۱</i><span>دکمه زیر را بزنید و نام کاربری و رمز کتابخانه را همینجا وارد کنید.</span></li>' +
+      '<li><i>۲</i><span>کد امنیتی تصویر کتابخانه مستقیماً داخل همین برنامه نمایش داده می‌شود.</span></li>' +
+      '<li><i>۳</i><span>پس از تأیید، فهرست کتاب‌ها و مهلت بازگشت به‌طور خودکار در برنامه می‌آید.</span></li></ol></div>' +
+      '<button class="btn" type="button" data-act="liblogin">اتصال به کتابخانه دیجیتال</button><div class="msg" aria-live="polite">' + esc(libNote) + '</div></div>';
   }
   const list = (state.lib.books || []).map(b => ({ b, inf: bookInfo(b) })).sort((x, y) => (x.inf.left === null) - (y.inf.left === null) || x.inf.left - y.inf.left);
   const cards = list.map(x => {
@@ -1686,11 +1722,11 @@ function viewLms() {
     '<button class="btn ghost" type="button" data-addclass="1">افزودن کلاس</button></section>';
   if (!lmsOn()) {
     return '<div class="card sec"><h2>درس‌ها و مهلت‌ها</h2><p>با اتصال به سامانهٔ درس‌ها، مهلت تمرین‌ها، بازهٔ کوئیزها و تاریخ امتحان‌ها با ساعت دقیق خوانده می‌شوند. برنامه فقط می‌خواند و هیچ چیزی تحویل نمی‌دهد.</p>' +
-      '<div class="guide-box"><h3>مراحل اتصال (فوق‌العاده ساده):</h3>' +
-      '<ol class="steps"><li><i>۱</i><span>دکمه زیر را بزنید و در مرورگر وارد سایت کورسز (courses.aut.ac.ir) شوید.</span></li>' +
-      '<li><i>۲</i><span>در صفحه ورود کورسز چیزی تایپ نکنید؛ فقط دکمه «ورود با سامانه یکپارچه» را بزنید.</span></li>' +
-      '<li><i>۳</i><span>بعد از باز شدن صفحه درس‌ها، میان‌بر را بزنید تا مهلت‌ها خودکار منتقل شوند.</span></li></ol></div>' +
-      '<button class="btn" type="button" data-act="lmslogin">' + (WEB ? 'راهنمای اتصال به سامانهٔ درس‌ها' : 'ورود به سامانهٔ درس‌ها') + '</button><div class="msg" aria-live="polite">' + esc(lmsNote) + '</div></div>' + clsCard;
+      '<div class="guide-box"><h3>مراحل اتصال مستقیم:</h3>' +
+      '<ol class="steps"><li><i>۱</i><span>دکمه زیر را بزنید و نام کاربری و رمز سامانه یکپارچه (کورسز) را وارد کنید.</span></li>' +
+      '<li><i>۲</i><span>در صورت نیاز به کد امنیتی، تصویرش همینجا نمایش داده می‌شود.</span></li>' +
+      '<li><i>۳</i><span>نشست شما به‌صورت رمزنگاری‌شده ذخیره می‌شود تا تمرین‌ها و آزمون‌ها خودکار به‌روز شوند.</span></li></ol></div>' +
+      '<button class="btn" type="button" data-act="lmslogin">اتصال به سامانهٔ درس‌ها</button><div class="msg" aria-live="polite">' + esc(lmsNote) + '</div></div>' + clsCard;
   }
   const now = Date.now(), all = (state.lms.items || []).slice().sort((a, b) => a.start - b.start);
   const next = all.filter(it => (it.point ? it.start : it.end) >= now), past = all.filter(it => (it.point ? it.start : it.end) < now).reverse();
@@ -1966,37 +2002,34 @@ function viewSettings() {
   const connPct = Math.round((connCount / 3) * 100);
   const fmtSync = ms => ms ? pf(new Date(ms), { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
 
+  const srvUrl = getSyncUrl();
   const setupHero = '<section class="ticket">' +
     '<div class="ticket-main">' +
-      '<div class="ticket-top"><span class="ticket-label">وضعیت اتصال سامانه‌ها</span><span class="ticket-pill' + (connCount === 3 ? ' ok' : '') + '">' + (connCount === 3 ? 'تکمیل شده ✓' : 'تنظیم گام‌به‌گام') + '</span></div>' +
+      '<div class="ticket-top"><span class="ticket-label">وضعیت اتصال سامانه‌ها</span><span class="ticket-pill' + (connCount === 3 ? ' ok' : '') + '">' + (connCount === 3 ? 'تکمیل شده ✓' : 'اتصال مستقیم بدون میان‌بر') + '</span></div>' +
       '<div class="ticket-kpi"><strong>' + faDigits(connCount) + ' از ۳</strong><span>سامانه متصل</span></div>' +
       segBarHtml(connCount === 0 ? 0.12 : connCount / 3) +
-      '<button type="button" class="ticket-btn" data-act="login">' + (TGM ? 'شروع راهنمای اتصال سریع' : WEB ? 'باز کردن راهنمای ساخت میان‌بر' : 'اتصال') + '</button>' +
+      '<button type="button" class="ticket-btn" data-act="' + (connCount > 0 && WEB && hasDirectSync() ? 'sync' : 'login') + '">' + (connCount > 0 && WEB && hasDirectSync() ? 'همگام‌سازی فوری همه' : 'اتصال مستقیم گام ۱ (سلف)') + '</button>' +
     '</div>' +
     '<div class="ticket-seam" aria-hidden="true"></div>' +
     '<div class="ticket-wing"><strong>%' + faDigits(connPct) + '</strong><span>پیشرفت</span></div>' +
   '</section>';
 
   const emeraldBanner = '<div class="emerald-card" style="text-align:start">' +
-    '<strong style="font-size:16px">اتصال کاملاً امن، ساده و فقط‌خواندنی</strong>' +
-    '<span>۱. حتماً فیلترشکن (VPN) را هنگام باز کردن سایت‌های دانشگاه خاموش کنید.</span>' +
-    '<span>۲. هیچ رمزی از شما داخل ربات گرفته نمی‌شود و هیچ رزروی تغییر نمی‌کند.</span>' +
-    '<span>۳. تنها با ساخت یک میان‌بر دائمی، هر سه سامانه برای همیشه همگام می‌شوند.</span>' +
+    '<strong style="font-size:16px">اتصال مستقیم، پایدار و بدون نیاز به میان‌بر</strong>' +
+    '<span>۱. دیگر نیازی به ساخت بوکمارک یا قطع و وصل فیلترشکن نیست؛ همه‌چیز داخل همین ربات انجام می‌شود.</span>' +
+    '<span>۲. ورود و نشست شما با رمزنگاری استاندارد روی سرور امن برنامه ذخیره می‌شود تا به‌روزرسانی خودکار باشد.</span>' +
+    '<span>۳. در هر لحظه می‌توانید با یک دکمه تمام اطلاعات ذخیره‌شدهٔ خود را از سرور پاک کنید.</span>' +
   '</div>';
 
-  // Telegram inline quick-pair panel right inside Settings
-  const tgInlineCard = TGM ? ('<section class="card sec">' +
-    '<div class="portal-head"><span class="step-num">⚡</span><h2>اتصال سریع از طریق مرورگر گوشی</h2></div>' +
-    '<p>تلگرام اجازه باز کردن مستقیم سایت‌های دانشگاه را نمی‌دهد؛ با ۴ قدم خیلی ساده مرورگر گوشی را یک‌بار وصل کنید:</p>' +
-    '<ol class="steps">' +
-      '<li><i>۱</i><span>دکمه «باز کردن در مرورگر» را بزنید تا صفحه راهنما در Chrome یا Safari باز شود.</span></li>' +
-      '<li><i>۲</i><span>در آن صفحه فقط یک‌بار میان‌بر (بوکمارک) را بسازید.</span></li>' +
-      '<li><i>۳</i><span>سایت غذا، درس‌ها یا کتابخانه را باز کنید، وارد شوید و میان‌بر را بزنید.</span></li>' +
-      '<li><i>۴</i><span>به تلگرام برگردید؛ اطلاعات رمزنگاری شده و خودکار اینجا ظاهر می‌شوند.</span></li>' +
-    '</ol>' +
-    '<button class="btn" id="tgOpen" type="button">باز کردن راهنما در مرورگر</button>' +
-    '<div class="btnrow"><button class="btn ghost sm" id="tgCopy" type="button">کپی پیوند</button><button class="btn ghost sm" id="tgCheckNow" type="button">بررسی دریافت الان</button></div>' +
-    '<div class="pair-status"><span class="gdot' + (tgWaiting ? ' pulse' : '') + '"></span><span id="tgInlineStatus" aria-live="polite">' + (tgWaiting ? 'گوش‌به‌زنگ دریافت از مرورگر…' : (tgMsg || 'آماده اتصال با مرورگر گوشی')) + '</span></div>' +
+  const syncServerCard = WEB ? ('<section class="card sec">' +
+    '<div class="portal-head"><span class="step-num' + (srvUrl ? ' ok' : '') + '">' + (srvUrl ? '✓' : '⚡') + '</span>' +
+      '<div><h2>سرور همگام‌سازی مستقیم</h2><p style="margin:0">' + (srvUrl ? 'متصل و آماده دریافت خودکار' : 'در انتظار تنظیم آدرس سرور') + '</p></div>' +
+      '<span class="badge' + (srvUrl ? ' ok' : '') + '">' + (srvUrl ? 'فعال' : 'تنظیم نشده') + '</span>' +
+    '</div>' +
+    (srvUrl
+      ? '<div class="btnrow"><button class="btn sm" id="syncAllDirect" type="button">همگام‌سازی خودکار همه</button><button class="btn danger sm" id="vaultForget" type="button">' + (vaultForgetArmed ? 'مطمئنید؟ دوباره بزنید' : 'حذف اطلاعات من از سرور') + '</button></div>'
+      : '<p>برای فعال‌سازی اتصال مستقیم بدون میان‌بر، آدرس سرور همگام‌سازی را در گیت‌هاب (<b>SYNC_API_URL</b>) یا همین پایین وارد کنید.</p>') +
+    (!window.__SYNC_URL ? '<details' + (srvUrl ? '' : ' open') + '><summary>تنظیم آدرس سرور همگام‌سازی (مخصوص سازنده)</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><input id="srvUrlInput" dir="ltr" type="url" placeholder="https://sync.yourdomain.ir" value="' + esc(state.syncUrl || '') + '" aria-label="آدرس سرور همگام‌سازی"><div class="btnrow"><button class="btn sm" id="srvUrlSave" type="button">ذخیره آدرس سرور</button><button class="btn ghost sm" id="openLegacyGuide" type="button">روش جایگزین (میان‌بر)</button></div></div></details>' : '<details><summary>روش جایگزین بدون سرور (میان‌بر مرورگر)</summary><p style="margin:8px 0">در صورت تمایل به روش دستی بدون ورود اطلاعات در سرور، از دکمه زیر استفاده کنید.</p><button class="btn ghost sm" id="openLegacyGuide" type="button">باز کردن راهنمای میان‌بر مرورگر</button></details>') +
   '</section>') : '';
 
   const foodCard = '<section class="card sec">' +
@@ -2006,11 +2039,11 @@ function viewSettings() {
       '<span class="badge' + (state.connected ? (needLogin ? ' err' : ' ok') : '') + '">' + (!state.connected ? 'متصل نیست' : needLogin ? 'نیاز به ورود' : 'متصل') + '</span>' +
     '</div>' +
     '<div class="kv"><span>آخرین همگام‌سازی</span><span>' + fmtSync(state.lastSync) + '</span></div>' +
-    '<div class="kv"><span>محل ذخیره داده‌ها</span><span>' + (TGM ? 'روی همین گوشی (داخل تلگرام)' : 'فقط در همین مرورگر') + '</span></div>' +
-    (!state.connected ? '<div class="guide-box"><h3>مراحل اتصال سلف و باشگاه:</h3><ol class="steps"><li><i>۱</i><span>دکمه پایین را بزنید و یک‌بار میان‌بر مرورگر را بسازید.</span></li><li><i>۲</i><span>وارد سایت food.aut.ac.ir شوید تا جدول غذا دیده شود.</span></li><li><i>۳</i><span>میان‌بر را بزنید تا رزروهای غذا، استخر و باشگاه خوانده شوند.</span></li></ol></div>' : '') +
+    '<div class="kv"><span>روش اتصال</span><span>' + (WEB ? (srvUrl ? 'اتصال مستقیم روی سرور امن' : 'آماده اتصال') : 'درون‌برنامه‌ای') + '</span></div>' +
+    (!state.connected ? '<div class="guide-box"><h3>مراحل اتصال سلف و باشگاه:</h3><ol class="steps"><li><i>۱</i><span>دکمه زیر را بزنید و نام کاربری و رمز سلف (یا یکپارچه) را وارد کنید.</span></li><li><i>۲</i><span>اگر سایت کد امنیتی خواست، تصویرش همینجا نمایش داده می‌شود.</span></li><li><i>۳</i><span>رزروهای غذا، استخر و باشگاه به‌طور خودکار در برنامه ثبت می‌شوند.</span></li></ol></div>' : '') +
     authBlock('food', state.connected) +
-    '<button class="btn" type="button" data-act="login">' + (WEB ? (state.connected ? 'به‌روزرسانی از طریق راهنما' : 'شروع اتصال گام ۱ (سلف)') : (state.connected ? 'ورود دوباره' : 'ورود به سایت غذا')) + '</button>' +
-    (state.connected && !WEB ? '<button class="btn ghost" type="button" data-act="sync">به‌روزرسانی حالا</button>' : '') +
+    '<button class="btn" type="button" data-act="login">' + (WEB ? (state.connected ? 'ورود / تغییر حساب سلف' : 'اتصال مستقیم گام ۱ (سلف)') : (state.connected ? 'ورود دوباره' : 'ورود به سایت غذا')) + '</button>' +
+    (state.connected && (!WEB || srvUrl) ? '<button class="btn ghost" type="button" data-act="sync">به‌روزرسانی حالا</button>' : '') +
     (state.connected ? '<button class="btn danger" id="logout" type="button">' + (logoutArmed ? 'مطمئنید؟ دوباره بزنید' : 'پاک کردن داده‌های غذا') + '</button>' : '') +
   '</section>';
 
@@ -2021,10 +2054,10 @@ function viewSettings() {
       '<span class="badge' + (lmsOn() ? (lmsNeedLogin ? ' err' : ' ok') : '') + '">' + (!lmsOn() ? 'متصل نیست' : lmsNeedLogin ? 'نیاز به ورود' : 'متصل') + '</span>' +
     '</div>' +
     '<div class="kv"><span>آخرین همگام‌سازی</span><span>' + fmtSync(state.lms.lastSync) + '</span></div>' +
-    (!lmsOn() ? '<div class="guide-box"><h3>مراحل اتصال کورسز:</h3><ol class="steps"><li><i>۱</i><span>سایت courses.aut.ac.ir را در همان مرورگر باز کنید.</span></li><li><i>۲</i><span>چیزی تایپ نکنید؛ فقط دکمه «ورود با سامانه یکپارچه» را بزنید.</span></li><li><i>۳</i><span>پس از دیدن صفحه درس‌ها، همان میان‌بر همیشگی را اجرا کنید.</span></li></ol></div>' : '') +
+    (!lmsOn() ? '<div class="guide-box"><h3>مراحل اتصال کورسز:</h3><ol class="steps"><li><i>۱</i><span>دکمه زیر را بزنید و نام کاربری و رمز سامانه یکپارچه دانشگاه را وارد کنید.</span></li><li><i>۲</i><span>ورود و استخراج تمرین‌ها، کوئیزها و امتحان‌ها به‌طور خودکار انجام می‌شود.</span></li></ol></div>' : '') +
     authBlock('lms', lmsOn()) +
-    '<button class="btn" type="button" data-act="lmslogin">' + (WEB ? (lmsOn() ? 'به‌روزرسانی درس‌ها از راهنما' : 'شروع اتصال گام ۲ (درس‌ها)') : (lmsOn() ? 'ورود دوباره' : 'ورود به سامانه درس‌ها')) + '</button>' +
-    (lmsOn() && !WEB ? '<button class="btn ghost" type="button" data-act="lmssync">به‌روزرسانی درس‌ها</button>' : '') +
+    '<button class="btn" type="button" data-act="lmslogin">' + (WEB ? (lmsOn() ? 'ورود / تغییر حساب درس‌ها' : 'اتصال مستقیم گام ۲ (درس‌ها)') : (lmsOn() ? 'ورود دوباره' : 'ورود به سامانه درس‌ها')) + '</button>' +
+    (lmsOn() && (!WEB || srvUrl) ? '<button class="btn ghost" type="button" data-act="lmssync">به‌روزرسانی درس‌ها</button>' : '') +
     (lmsOn() ? '<button class="btn danger" id="lmsLogout" type="button">' + (lmsLogoutArmed ? 'مطمئنید؟ دوباره بزنید' : 'پاک کردن داده‌های درس‌ها') + '</button>' : '') +
   '</section>';
 
@@ -2035,10 +2068,10 @@ function viewSettings() {
       '<span class="badge' + (libOn() ? (libNeedLogin ? ' err' : ' ok') : '') + '">' + (!libOn() ? 'متصل نیست' : libNeedLogin ? 'نیاز به ورود' : 'متصل') + '</span>' +
     '</div>' +
     '<div class="kv"><span>آخرین همگام‌سازی</span><span>' + fmtSync(state.lib.lastSync) + '</span></div>' +
-    (!libOn() ? '<div class="guide-box"><h3>مراحل اتصال کتابخانه:</h3><ol class="steps"><li><i>۱</i><span>سایت digitallib.aut.ac.ir را باز کنید و گزینه «ورود به سیستم» را بزنید.</span></li><li><i>۲</i><span>نام کاربری، رمز و کد امنیتی داخل عکس را وارد کنید.</span></li><li><i>۳</i><span>پس از ورود به پنل، همان میان‌بر همیشگی را اجرا کنید.</span></li></ol></div>' : '') +
+    (!libOn() ? '<div class="guide-box"><h3>مراحل اتصال کتابخانه:</h3><ol class="steps"><li><i>۱</i><span>دکمه زیر را بزنید و نام کاربری و رمز کتابخانه را وارد کنید.</span></li><li><i>۲</i><span>کد امنیتی تصویر کتابخانه را وارد کنید تا فهرست کتاب‌های امانتی خوانده شود.</span></li></ol></div>' : '') +
     authBlock('lib', libOn()) +
-    '<button class="btn" type="button" data-act="liblogin">' + (WEB ? (libOn() ? 'به‌روزرسانی کتاب‌ها از راهنما' : 'شروع اتصال گام ۳ (کتابخانه)') : (libOn() ? 'ورود دوباره' : 'ورود به کتابخانه')) + '</button>' +
-    (libOn() && !WEB ? '<button class="btn ghost" type="button" data-act="libsync">به‌روزرسانی کتاب‌ها</button>' : '') +
+    '<button class="btn" type="button" data-act="liblogin">' + (WEB ? (libOn() ? 'ورود / تغییر حساب کتابخانه' : 'اتصال مستقیم گام ۳ (کتابخانه)') : (libOn() ? 'ورود دوباره' : 'ورود به کتابخانه')) + '</button>' +
+    (libOn() && (!WEB || srvUrl) ? '<button class="btn ghost" type="button" data-act="libsync">به‌روزرسانی کتاب‌ها</button>' : '') +
     (libOn() ? '<button class="btn danger" id="libLogout" type="button">' + (libLogoutArmed ? 'مطمئنید؟ دوباره بزنید' : 'پاک کردن داده‌های کتابخانه') + '</button>' : '') +
   '</section>';
 
@@ -2049,7 +2082,7 @@ function viewSettings() {
   const places = PLACES.map((p, i) =>
     '<label class="pl" for="pl' + i + '"><input id="pl' + i + '" type="checkbox" data-place="' + p.id + '"' + (state.places.includes(p.id) ? ' checked' : '') + '><span>' + esc(p.name) + ' <small>(' + TYPES[p.type] + ')</small></span></label>').join('');
 
-  return setupHero + emeraldBanner + tgInlineCard + foodCard + lmsCard + libCard +
+  return setupHero + emeraldBanner + syncServerCard + foodCard + lmsCard + libCard +
     ((state.chat && state.chat.token) || (TGM && state.chat && state.chat.consent) ? '<section class="card sec"><h2>چت</h2><p>نام مستعار: ' + esc(state.chat.nick || '—') + '. با «پاک کردن شناسهٔ چت»، این دستگاه و همهٔ پیام‌هایش از سرور پاک می‌شود.</p><button class="btn danger" type="button" data-chat="forget">پاک کردن شناسهٔ چت</button></section>' : '') +
     '<section class="card sec"><h2>ظاهر برنامه</h2><div class="seg seg3" role="group" aria-label="تم برنامه">' +
     [['dark', 'تیره'], ['light', 'روشن'], ['system', 'سیستم']].map(x => '<button type="button" data-theme-set="' + x[0] + '" aria-pressed="' + (state.theme === x[0]) + '">' + x[1] + '</button>').join('') + '</div></section>' +
@@ -2169,8 +2202,148 @@ function addSheet(day, start, end, kind) {
 }
 
 function activePlaces() { return PLACES.filter(p => state.places.includes(p.id)).map(p => ({ id: p.id, type: p.type, name: p.name, group: p.group, rest: p.rest })); }
+const TARGET_INFO = {
+  food: { title: 'اتصال به سلف و باشگاه', sub: 'food.aut.ac.ir' },
+  lms: { title: 'اتصال به سامانه درس‌ها', sub: 'courses.aut.ac.ir' },
+  lib: { title: 'اتصال به کتابخانه دیجیتال', sub: 'digitallib.aut.ac.ir' }
+};
+let vaultForgetArmed = null, directBusy = false;
+
+async function directApi(path, method, body) {
+  const base = getSyncUrl();
+  if (!base) return { ok: false, status: 'error', message: 'آدرس سرور همگام‌سازی هنوز تنظیم نشده است.' };
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const to = ctl ? setTimeout(() => ctl.abort(), 55000) : null;
+  try {
+    const h = { 'content-type': 'application/json' };
+    if (TGM && Native.tgInit) h['x-tg-init'] = Native.tgInit();
+    const r = await fetch(base + path, {
+      method: method || 'GET',
+      headers: h,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ctl ? ctl.signal : undefined
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok && !j.status) return { ok: false, status: 'error', message: j.message || j.error || ('خطای سرور (' + r.status + ')') };
+    return j;
+  } catch (e) {
+    return { ok: false, status: 'error', message: 'اتصال به سرور همگام‌سازی برقرار نشد. اینترنت و آدرس سرور را بررسی کنید.' };
+  } finally {
+    if (to) clearTimeout(to);
+  }
+}
+
+function directLoginSheet(target, errMsg) {
+  const info = TARGET_INFO[target] || TARGET_INFO.food;
+  const srv = getSyncUrl();
+  if (!srv) {
+    openSheet('<h2>' + esc(info.title) + '</h2>' +
+      '<p>سرور همگام‌سازی مستقیم هنوز به برنامه متصل نشده است. اگر سازندهٔ ربات هستید، آدرس سرور را زیر همین متن وارد کنید تا اتصال مستقیم بدون میان‌بر فعال شود:</p>' +
+      '<form id="directSrvForm" class="fields">' +
+        '<label class="full" for="directSrvUrl">آدرس سرور همگام‌سازی (HTTPS)<input id="directSrvUrl" dir="ltr" type="url" placeholder="https://sync.yourdomain.ir" value="' + esc(state.syncUrl || '') + '"></label>' +
+        '<div class="full msg err" id="directSrvMsg" aria-live="polite"></div>' +
+        '<button class="btn full" type="submit">ذخیره و ادامه اتصال</button>' +
+      '</form>' +
+      '<button class="btn ghost" id="openLegacyGuide" type="button">روش جایگزین: میان‌بر مرورگر</button>' +
+      '<button class="btn ghost" type="button" data-close="1">بستن</button>');
+    return;
+  }
+  const connectedAlready = target === 'food' ? state.connected : target === 'lms' ? lmsOn() : libOn();
+  const el = openSheet('<h2>' + esc(info.title) + '</h2>' +
+    '<p style="margin:0;color:var(--muted);font-size:12.5px">' + esc(info.sub) + ' · بدون نیاز به میان‌بر یا قطع VPN</p>' +
+    (connectedAlready ? '<button class="btn ghost" id="directQuickSync" data-target="' + target + '" type="button">همگام‌سازی سریع با نشست ذخیره‌شده</button>' : '') +
+    '<form id="directLoginForm" class="fields">' +
+      '<input type="hidden" id="dlTarget" value="' + target + '">' +
+      '<label class="full" for="dlUser">نام کاربری (شماره دانشجویی)<input id="dlUser" dir="ltr" type="text" autocomplete="username" placeholder="مثلاً 40123456"></label>' +
+      '<label class="full" for="dlPass">رمز عبور<input id="dlPass" dir="ltr" type="password" autocomplete="current-password" placeholder="رمز عبور سامانه"></label>' +
+      '<label class="full chk" for="dlSave"><input id="dlSave" type="checkbox" checked><span>ذخیرهٔ رمزنگاری‌شدهٔ نشست و رمز عبور روی سرور امن برنامه جهت همگام‌سازی خودکار بعدی</span></label>' +
+      '<div class="full msg err" id="dlMsg" aria-live="polite">' + esc(errMsg || '') + '</div>' +
+      '<button class="btn full" id="dlSubmit" type="submit">ورود و دریافت اطلاعات</button>' +
+    '</form>' +
+    '<button class="btn ghost" type="button" data-close="1">بستن</button>');
+  const u = el.querySelector('#dlUser'); if (u) u.focus();
+}
+
+function directCaptchaSheet(target, sessionId, captchaDataUrl, errMsg) {
+  const info = TARGET_INFO[target] || TARGET_INFO.food;
+  const el = openSheet('<h2>کد امنیتی · ' + esc(info.title) + '</h2>' +
+    '<p style="margin:0;color:var(--muted);font-size:12.5px">کد داخل تصویر زیر را وارد کنید تا ورود و دریافت اطلاعات کامل شود:</p>' +
+    '<div class="capbox"><img src="' + esc(captchaDataUrl) + '" alt="کد امنیتی سامانه"></div>' +
+    '<form id="directCapForm" class="fields">' +
+      '<input type="hidden" id="dcTarget" value="' + target + '">' +
+      '<input type="hidden" id="dcSession" value="' + esc(sessionId) + '">' +
+      '<label class="full" for="dcCode">کد داخل تصویر<input id="dcCode" dir="ltr" type="text" autocomplete="off" inputmode="text" placeholder="کد را اینجا بنویسید"></label>' +
+      '<div class="full msg err" id="dcMsg" aria-live="polite">' + esc(errMsg || '') + '</div>' +
+      '<button class="btn full" id="dcSubmit" type="submit">تأیید کد و دریافت اطلاعات</button>' +
+    '</form>' +
+    '<button class="btn ghost" type="button" data-close="1">انصراف</button>');
+  const c = el.querySelector('#dcCode'); if (c) c.focus();
+}
+
+function handleDirectResult(target, res) {
+  directBusy = false;
+  if (target === 'food') busy = false;
+  else if (target === 'lms') lmsBusy = false;
+  else libBusy = false;
+
+  if (res && res.status === 'ok') {
+    try { if (Native.tgHaptic) Native.tgHaptic('success'); } catch (e) {}
+    closeSheet();
+    if (target === 'food') finishSync(res.data || {});
+    else if (target === 'lms') finishLms(res.data || {});
+    else finishLib(res.data || {});
+    return;
+  }
+  if (res && res.status === 'captcha') {
+    queue = [];
+    render();
+    directCaptchaSheet(target, res.sessionId, res.captchaDataUrl, res.message || '');
+    return;
+  }
+  if (res && res.status === 'need_credentials') {
+    queue = [];
+    render();
+    directLoginSheet(target, '');
+    return;
+  }
+  queue = [];
+  const msg = (res && res.message) || 'خطا در اتصال به سامانه.';
+  if (target === 'food') note = msg;
+  else if (target === 'lms') lmsNote = msg;
+  else libNote = msg;
+  render();
+  const dlMsg = $('dlMsg'), dcMsg = $('dcMsg');
+  if (dlMsg) { dlMsg.textContent = msg; const b = $('dlSubmit'); if (b) b.disabled = false; }
+  else if (dcMsg) { dcMsg.textContent = msg; const b = $('dcSubmit'); if (b) b.disabled = false; }
+  else directLoginSheet(target, msg);
+}
+
+async function directStartSync(target, username, password, saveCredentials) {
+  if (directBusy) return;
+  directBusy = true;
+  if (target === 'food') { busy = true; progress = 'در حال اتصال مستقیم به سلف…'; }
+  else if (target === 'lms') { lmsBusy = true; lmsProgress = 'در حال اتصال مستقیم به کورسز…'; }
+  else { libBusy = true; libProgress = 'در حال اتصال مستقیم به کتابخانه…'; }
+  render();
+  const res = await directApi('/v1/sync/start', 'POST', {
+    target,
+    username: username || '',
+    password: password || '',
+    saveCredentials: saveCredentials !== false,
+    places: target === 'food' ? activePlaces() : []
+  });
+  handleDirectResult(target, res);
+}
+
+async function directSubmitCaptcha(target, sessionId, captcha) {
+  if (directBusy) return;
+  directBusy = true;
+  const res = await directApi('/v1/sync/captcha', 'POST', { sessionId, captcha });
+  handleDirectResult(target, res);
+}
+
 function login() {
-  if (WEB) { openWebGuide(); return; }
+  if (WEB) { directLoginSheet('food'); return; }
   if (!NATIVE) { note = 'ورود فقط داخل اپ ممکن است.'; render(); return; }
   Native.openLogin(HOME_URL);
 }
@@ -2184,7 +2357,7 @@ function openWebGuide() {
     : '';
   const link = code ? '<a href="' + esc(code) + '" onclick="return false" class="wglink">برنامه هفتگی ★</a>' : '';
 
-  openSheet('<h2>راه‌اندازی آسان میان‌بر (یک‌بار برای همیشه)</h2>' +
+  openSheet('<h2>روش جایگزین: میان‌بر مرورگر</h2>' +
     pairedBadge +
     '<ol class="steps">' +
       '<li><i>۱</i><span>ابتدا دکمه <b>«کپی خودکار کد میان‌بر»</b> پایین را بزنید.</span></li>' +
@@ -2217,16 +2390,18 @@ function openWebGuide() {
     '<button class="btn ghost" type="button" data-close="1">بستن</button>');
 }
 
-function libLogin() { if (WEB) { openWebGuide(); return; } Native.openLogin(LIB_URL); }
+function libLogin() { if (WEB) { directLoginSheet('lib'); return; } Native.openLogin(LIB_URL); }
 function doLibSync() {
-  if (WEB && !(Native.bridgeMode && Native.bridgeMode())) { openWebGuide(); return; }
+  if (WEB && hasDirectSync()) { directStartSync('lib', '', '', true); return; }
+  if (WEB && !(Native.bridgeMode && Native.bridgeMode())) { directLoginSheet('lib'); return; }
   if (!libCapable() || libBusy || busy || lmsBusy) return;
   libBusy = true; libNeedLogin = false; libNote = ''; libProgress = 'در حال اتصال به کتابخانه…';
   render(); Native.startLibSync();
 }
-function lmsLogin() { if (WEB) { openWebGuide(); return; } Native.openLogin(LMS_URL); }
+function lmsLogin() { if (WEB) { directLoginSheet('lms'); return; } Native.openLogin(LMS_URL); }
 function doLmsSync() {
-  if (WEB && !(Native.bridgeMode && Native.bridgeMode())) { openWebGuide(); return; }
+  if (WEB && hasDirectSync()) { directStartSync('lms', '', '', true); return; }
+  if (WEB && !(Native.bridgeMode && Native.bridgeMode())) { directLoginSheet('lms'); return; }
   if (!lmsCapable() || lmsBusy || libBusy || busy) return;
   lmsBusy = true; lmsNeedLogin = false; lmsNote = ''; lmsProgress = 'در حال اتصال به سامانهٔ درس‌ها…';
   render(); Native.startLmsSync();
@@ -2246,8 +2421,8 @@ function chain(list) { queue = list.slice(); runNext(); }
 function refreshAll() {
   const l = [];
   if (state.connected) l.push('food');
-  if (libOn() && libCapable()) l.push('lib');
-  if (lmsOn() && lmsCapable()) l.push('lms');
+  if (libOn() && (libCapable() || hasDirectSync())) l.push('lib');
+  if (lmsOn() && (lmsCapable() || hasDirectSync())) l.push('lms');
   chain(l);
 }
 function finishLib(data) {
@@ -2267,7 +2442,8 @@ function finishLib(data) {
   save(); render(); runNext();
 }
 function doSync() {
-  if (WEB && !(Native.bridgeMode && Native.bridgeMode())) { openWebGuide(); return; }
+  if (WEB && hasDirectSync()) { directStartSync('food', '', '', true); return; }
+  if (WEB && !(Native.bridgeMode && Native.bridgeMode())) { directLoginSheet('food'); return; }
   if (!NATIVE || busy || libBusy) return;
   const places = activePlaces();
   if (!places.length) { note = 'حداقل یک مکان را در تنظیمات انتخاب کنید.'; render(); return; }
@@ -2365,6 +2541,31 @@ document.addEventListener('click', e => {
     try { navigator.clipboard.writeText(code).then(() => done(true), fallback); } catch (err) { fallback(); }
     return;
   }
+  if (q('#openLegacyGuide')) { closeSheet(); openWebGuide(); return; }
+  if (q('#srvUrlSave')) {
+    const inp = $('srvUrlInput');
+    const v = inp ? inp.value.trim().replace(/\/+$/, '') : '';
+    state.syncUrl = v;
+    save(); render();
+    return;
+  }
+  if (q('#syncAllDirect')) { chain(['food', 'lms', 'lib']); return; }
+  if (q('#vaultForget')) {
+    if (!vaultForgetArmed) { vaultForgetArmed = setTimeout(() => { vaultForgetArmed = null; render(); }, 3500); render(); return; }
+    clearTimeout(vaultForgetArmed); vaultForgetArmed = null;
+    directApi('/v1/sync/vault', 'DELETE').then(() => {
+      addLog('اطلاعات ذخیره شده از سرور حذف شد.');
+      save(); render();
+      openSheet('<h2>اطلاعات شما از سرور پاک شد ✓</h2><p>تمام کوکی‌ها و رمزهای ذخیره‌شده از سرور همگام‌سازی حذف شدند.</p><button class="btn" type="button" data-close="1">بستن</button>');
+    });
+    return;
+  }
+  if ((x = q('#directQuickSync'))) {
+    const tg = x.dataset.target || 'food';
+    closeSheet();
+    directStartSync(tg, '', '', true);
+    return;
+  }
   if ((x = q('[data-act]'))) { const a = x.dataset.act; if (a === 'login') login(); else if (a === 'liblogin') libLogin(); else if (a === 'libsync') doLibSync(); else if (a === 'lmslogin') lmsLogin(); else if (a === 'lmssync') doLmsSync(); else { queue = []; doSync(); } return; }
   if (q('#refresh')) { refreshAll(); return; }
   if (q('#libLogout')) {
@@ -2416,6 +2617,39 @@ document.addEventListener('click', e => {
   if (q('[data-close]')) { closeSheet(); return; }
 });
 document.addEventListener('submit', e => {
+  if (e.target.id === 'directSrvForm') {
+    e.preventDefault();
+    const u = ($('directSrvUrl').value || '').trim().replace(/\/+$/, '');
+    const m = $('directSrvMsg');
+    if (!/^https?:\/\/.+/.test(u)) { if (m) m.textContent = 'آدرس معتبر با http:// یا https:// وارد کنید.'; return; }
+    state.syncUrl = u; save(); closeSheet(); render();
+    return;
+  }
+  if (e.target.id === 'directLoginForm') {
+    e.preventDefault();
+    const target = $('dlTarget').value;
+    const u = ($('dlUser').value || '').trim();
+    const p = $('dlPass').value || '';
+    const saveCreds = !!$('dlSave').checked;
+    const msg = $('dlMsg'), btn = $('dlSubmit');
+    if (!u || !p) { if (msg) msg.textContent = 'نام کاربری و رمز عبور را وارد کنید.'; return; }
+    if (msg) msg.textContent = 'در حال اتصال به سایت دانشگاه… (ممکن است چند ثانیه طول بکشد)';
+    if (btn) btn.disabled = true;
+    directStartSync(target, u, p, saveCreds);
+    return;
+  }
+  if (e.target.id === 'directCapForm') {
+    e.preventDefault();
+    const target = $('dcTarget').value;
+    const sid = $('dcSession').value;
+    const code = ($('dcCode').value || '').trim();
+    const msg = $('dcMsg'), btn = $('dcSubmit');
+    if (!code) { if (msg) msg.textContent = 'کد داخل تصویر را وارد کنید.'; return; }
+    if (msg) msg.textContent = 'در حال بررسی کد امنیتی و دریافت اطلاعات…';
+    if (btn) btn.disabled = true;
+    directSubmitCaptcha(target, sid, code);
+    return;
+  }
   if (e.target.id !== 'meForm') return;
   e.preventDefault();
   const title = $('meTitle').value.trim(), s = $('meStart').value, en = $('meEnd').value, msg = $('meMsg');
