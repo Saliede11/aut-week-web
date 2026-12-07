@@ -154,28 +154,62 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-block: calc(12px + env(safe-area-inset-top, 0px)) 10px;
+  gap: 10px;
+  padding-block: calc(10px + env(safe-area-inset-top, 0px)) 9px;
   background: var(--bg);
   border-bottom: 1px solid var(--line-soft);
 }
+.head-info { min-width: 0; flex: 1; }
 .head h1 {
   margin: 0;
-  font-size: 21px;
-  line-height: 1.3;
+  font-size: 20px;
+  line-height: 1.25;
   font-weight: 800;
   text-wrap: balance;
 }
-.head small {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
+.head-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
 }
-.hact { display: flex; gap: 8px; }
+.head small {
+  display: inline-block;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sync-pill-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+.sync-pill-btn:active { transform: scale(.96); }
+.sync-pill-btn:hover { border-color: var(--accent-border); }
+.sync-pill-btn .dot { width: 6px; height: 6px; }
+.sync-pill-btn svg { width: 11px; height: 11px; color: var(--accent); flex: none; }
+.sync-pill-btn.spin svg { animation: spin .9s linear infinite; }
+.hact { display: flex; gap: 6px; flex: none; }
 .iconbtn {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -187,7 +221,7 @@ body {
   transition: border-color .15s, background .15s, transform .1s;
 }
 .iconbtn:active { transform: scale(.94); }
-.iconbtn svg { width: 20px; height: 20px; }
+.iconbtn svg { width: 19px; height: 19px; }
 .iconbtn.spin svg { animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(-360deg); } }
 
@@ -351,6 +385,94 @@ body {
   opacity: .85;
 }
 
+/* Slim Live Chat Preview Ticker (Ticket Strip) */
+.ticket.ticker {
+  appearance: none;
+  width: 100%;
+  text-align: start;
+  cursor: pointer;
+  min-height: 54px;
+  border-radius: 16px;
+  padding: 0;
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 10%, transparent);
+  transition: border-color .15s, transform .12s;
+}
+.ticket.ticker:active { transform: scale(.988); }
+.ticket.ticker:hover { border-color: var(--accent-border); }
+.ticket.ticker .ticket-main {
+  padding: 8px 12px;
+  gap: 2px;
+  justify-content: center;
+}
+.ticker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ticker-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.ticker-badge .gdot { width: 6px; height: 6px; }
+.ticker-meta {
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ticker-msg {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ticket.ticker .ticket-seam::before,
+.ticket.ticker .ticket-seam::after {
+  width: 12px;
+  height: 12px;
+  inset-inline-start: -7px;
+}
+.ticket.ticker .ticket-seam::before { top: -7px; }
+.ticket.ticker .ticket-seam::after { bottom: -7px; }
+.ticket.ticker .ticket-wing {
+  width: 96px;
+  padding: 6px 8px;
+  gap: 2px;
+}
+.ticker-nick {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ticker-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  opacity: .8;
+}
+.ticker-sub svg { width: 10px; height: 10px; }
+.tick-anim { animation: tickIn .35s ease; }
+@keyframes tickIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
 /* Section Title with Glowing Green Dot */
 .sechead {
   display: flex;
@@ -452,6 +574,34 @@ body {
   font-size: 11px;
   color: var(--muted);
 }
+.bento3.compact { gap: 7px; }
+.bento3.compact .bento-tile {
+  padding: 8px 10px;
+  border-radius: 14px;
+  gap: 2px;
+  position: relative;
+  overflow: hidden;
+}
+.bento3.compact .bento-tile::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 14px;
+  height: 2.5px;
+  border-radius: 0 0 4px 4px;
+  background: var(--tile-c, var(--accent));
+  opacity: .85;
+}
+.bento3.compact .bento-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.bento3.compact .bento-top svg { width: 13px; height: 13px; color: var(--tile-c, var(--accent)); flex: none; }
+.bento3.compact .bento-tile strong { font-size: 16px; line-height: 1.15; }
+.bento3.compact .bento-tile small { font-size: 10.5px; }
+.bento3.compact .bento-tile em { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Action Row & Full-Width Lavender Gradient Pill CTA */
 .action-row {
@@ -604,68 +754,155 @@ body {
 .t-class { --c: var(--cls); --cb: var(--cls-bg); }
 
 /* Week Grid */
-.week { --axis: 34px; --hh: 40px; overflow: hidden; border-radius: 18px; }
+.week {
+  --axis: 32px;
+  --hh: 34px;
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .14);
+}
 .row { display: grid; grid-template-columns: var(--axis) repeat(7, minmax(0, 1fr)); }
+.week-top { background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.axis-corner {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  opacity: .75;
+}
+.axis-corner svg { width: 14px; height: 14px; }
 .dayhead {
   appearance: none;
   color: var(--ink);
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-inline-start: 1px solid color-mix(in srgb, var(--line-soft) 70%, transparent);
   padding: 7px 0 6px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 1.3;
+  gap: 2px;
+  line-height: 1.25;
   cursor: pointer;
   min-width: 0;
+  position: relative;
 }
-.dayhead span { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.dayhead span { font-size: 10.5px; color: var(--muted); white-space: nowrap; font-weight: 600; }
 .dayhead strong {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  min-width: 26px;
+  min-width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
   border-radius: 999px;
 }
-.dayhead.today span { color: var(--accent); font-weight: 700; }
-.dayhead.today strong { background: var(--accent); color: var(--accent-ink); }
-.axis { position: relative; }
+.dayhead.has-ev::after {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: .65;
+}
+.dayhead.today { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.dayhead.today span { color: var(--accent); font-weight: 800; }
+.dayhead.today strong {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.dayhead.today.has-ev::after { background: var(--ok); opacity: 1; }
+.axis {
+  position: relative;
+  background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+}
 .axis small {
   position: absolute;
-  inset-inline-end: 4px;
+  inset-inline-end: 6px;
   transform: translateY(-50%);
   font-size: 9.5px;
+  font-weight: 600;
   color: var(--muted);
+  opacity: .8;
   font-variant-numeric: tabular-nums;
 }
+.axis small::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  inset-inline-end: -6px;
+  width: 4px;
+  height: 1px;
+  background: var(--line);
+}
+.axis small.major { color: var(--ink); opacity: .75; font-weight: 700; }
 .col {
   position: relative;
-  border-inline-start: 1px solid var(--line-soft);
-  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hh) - 1px), var(--line-soft) calc(var(--hh) - 1px), var(--line-soft) var(--hh));
+  border-inline-start: 1px solid color-mix(in srgb, var(--line-soft) 75%, transparent);
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--hh) - 1px),
+      color-mix(in srgb, var(--line-soft) 85%, transparent) calc(var(--hh) - 1px),
+      color-mix(in srgb, var(--line-soft) 85%, transparent) var(--hh)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent var(--hh),
+      color-mix(in srgb, var(--surface-2) 38%, transparent) var(--hh),
+      color-mix(in srgb, var(--surface-2) 38%, transparent) calc(var(--hh) * 2)
+    );
 }
-.col.today { background-color: var(--today); }
-.now { position: absolute; inset-inline: 0; height: 2px; background: var(--danger); z-index: 3; pointer-events: none; }
+.col.today {
+  background-color: color-mix(in srgb, var(--today) 75%, transparent);
+}
+.now {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--danger);
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--danger) 55%, transparent);
+}
+.now::before {
+  content: '';
+  position: absolute;
+  top: -2.5px;
+  inset-inline-start: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--danger);
+}
 .blk {
   appearance: none;
   position: absolute;
   margin: 0;
   padding: 2px 4px;
   border: 0;
-  border-radius: 6px;
-  background: var(--cb);
+  border-inline-start: 3px solid var(--c);
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--cb), color-mix(in srgb, var(--cb) 80%, var(--surface)));
   color: var(--c);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 32%, transparent), 0 2px 5px rgba(0, 0, 0, .14);
   overflow: hidden;
   z-index: 2;
   cursor: pointer;
   text-align: start;
-  font-size: 10px;
-  line-height: 1.3;
+  font-size: 9.8px;
+  line-height: 1.25;
   font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
-.blk span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.blk span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.blk em { display: block; font-style: normal; font-size: 8.5px; font-weight: 600; opacity: .8; font-variant-numeric: tabular-nums; line-height: 1.15; }
 
 /* Day View */
 .strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
@@ -1138,9 +1375,12 @@ textarea.log { width: 100%; direction: ltr; text-align: left; font-family: ui-mo
 <body>
 <div class="app" id="app" dir="rtl" lang="fa" data-platform="android">
   <header class="head gut">
-    <div>
+    <div class="head-info">
       <h1 id="title">برنامه هفتگی</h1>
-      <small id="weekLabel"></small>
+      <div class="head-meta">
+        <small id="weekLabel"></small>
+        <button class="sync-pill-btn" id="hdrSyncBtn" type="button" aria-label="به‌روزرسانی پنل" hidden></button>
+      </div>
     </div>
     <div class="hact">
       <button class="iconbtn" id="themeBtn" type="button" aria-label="تغییر تم"></button>
@@ -1485,93 +1725,149 @@ function chipsRow(all, nBook) {
     '<button type="button" class="chip t-' + k + '" data-type="' + k + '" aria-pressed="' + visible[k] + '"><i></i>' + TYPES[k] + ' <b>' + faDigits(counts[k]) + '</b></button>').join('') + '</div>';
 }
 
+let tickerIdx = 0, tickerTimer = null, lastPeekAt = 0;
+function tickerItems() {
+  if (chatMsgs.length) {
+    return chatMsgs.slice(-30).reverse().map(m => ({
+      nick: m.nick || 'دانشجو',
+      text: m.text || '',
+      ts: m.ts || 0
+    }));
+  }
+  if (!chatUnlocked()) {
+    return [
+      { nick: 'چت دانشجو', text: 'پس از اتصال به سلف، پیام‌های دانشجویان اینجا نمایش داده می‌شود', ts: 0 },
+      { nick: 'حریم خصوصی', text: 'نام واقعی و شماره دانشجویی هرگز در چت عمومی نمایش داده نمی‌شود', ts: 0 }
+    ];
+  }
+  if (!state.chat.consent) {
+    return [
+      { nick: 'چت زنده', text: 'برای مشاهده و ارسال پیام در چت دانشجویی اینجا بزنید', ts: 0 },
+      { nick: '۲۴ ساعته', text: 'پیام‌های دانشجویان با نام مستعار و ماندگاری ۲۴ ساعته', ts: 0 }
+    ];
+  }
+  return [{ nick: 'گفتگو', text: 'هنوز پیامی ثبت نشده است؛ برای ارسال اولین پیام کلیک کنید', ts: 0 }];
+}
+function paintTicker(animate) {
+  const card = $('chatTicker'); if (!card) return;
+  const list = tickerItems();
+  const pos = list.length ? (tickerIdx % list.length) : 0;
+  const cur = list[pos] || list[0];
+  const nEl = $('tickerNick'), mEl = $('tickerMsg'), tEl = $('tickerMeta');
+  if (nEl) nEl.textContent = cur.nick;
+  if (mEl) mEl.textContent = cur.text;
+  if (tEl) {
+    const tm = cur.ts ? pf(new Date(cur.ts), { hour: '2-digit', minute: '2-digit' }) : '';
+    tEl.textContent = (chatMsgs.length > 1 ? faDigits((pos + 1) + '/' + list.length) + (tm ? ' · ' : '') : '') + tm;
+  }
+  if (animate && nEl && mEl) {
+    [nEl, mEl].forEach(el => { el.classList.remove('tick-anim'); void el.offsetWidth; el.classList.add('tick-anim'); });
+  }
+}
+function ensureTickerTimer() {
+  if (tickerTimer) return;
+  tickerTimer = setInterval(() => {
+    if (document.hidden || tab !== 'week') return;
+    const list = tickerItems();
+    if (list.length <= 1) return;
+    tickerIdx = (tickerIdx + 1) % list.length;
+    paintTicker(true);
+  }, 3000);
+}
+async function chatPeekLoad() {
+  if (!chatUnlocked() || (!state.chat.consent && (!TGM ? !state.chat.token : true))) return;
+  if (Date.now() - lastPeekAt < 35000) return;
+  lastPeekAt = Date.now();
+  try {
+    if (!chatMe && !(await chatEnsure())) return;
+    const last = chatMsgs.length ? chatMsgs[chatMsgs.length - 1].id : 0;
+    const r = await chatApi('/v1/messages?since=' + last, 'GET');
+    if (r.ok) {
+      if (r.body.me) chatMe = r.body.me;
+      chatMerge(r.body.messages || []);
+      paintTicker(false);
+    }
+  } catch (_) {}
+}
+
 function viewWeek() {
   const { now, idx, days } = weekInfo();
   const all = collect();
   const shown = all.filter(e => visible[e.type]);
   const dls = deadlines(), nBook = dls.reduce((a, l) => a + l.length, 0), lw = lmsWeek();
 
-  const connCount = [state.connected, lmsOn(), libOn()].filter(Boolean).length;
-  const connPct = Math.round((connCount / 3) * 100);
-  const todayEvents = all.filter(e => e.day === (idx >= 0 ? idx : todayIdx())).length;
   const foodSportWeek = all.filter(e => e.type === 'food' || e.type === 'pool' || e.type === 'gym').length;
   const nowMs = Date.now();
   const upcomingLms = (state.lms.items || []).filter(it => (it.point ? it.start : it.end) >= nowMs).length;
   const booksCount = (state.lib.books || []).length;
 
-  // Hero Ticket Card (matches Untitled.jpg layout)
-  const heroTicket = '<section class="ticket">' +
+  const tList = tickerItems();
+  const tCur = tList[tickerIdx % tList.length] || tList[0];
+  const tTm = tCur.ts ? pf(new Date(tCur.ts), { hour: '2-digit', minute: '2-digit' }) : '';
+  const tMeta = (chatMsgs.length > 1 ? faDigits(((tickerIdx % tList.length) + 1) + '/' + tList.length) + (tTm ? ' · ' : '') : '') + tTm;
+
+  const chatTicker = '<button type="button" class="ticket ticker" id="chatTicker" data-tab-go="chat" aria-label="پیش‌نمایش زنده چت دانشجوها">' +
     '<div class="ticket-main">' +
-      '<div class="ticket-top">' +
-        '<span class="ticket-label">' + (state.week === 0 ? 'برنامه این هفته' : 'برنامه هفته بعد') + '</span>' +
-        '<span class="ticket-pill' + (connCount === 3 ? ' ok' : '') + '">' + (connCount === 3 ? '۳ از ۳ متصل ✓' : faDigits(connCount) + ' از ۳ سامانه') + '</span>' +
+      '<div class="ticker-head">' +
+        '<span class="ticker-badge"><span class="gdot pulse"></span><span>پیش‌نمایش زنده چت</span></span>' +
+        '<span class="ticker-meta" id="tickerMeta">' + esc(tMeta) + '</span>' +
       '</div>' +
-      '<div class="ticket-kpi"><strong>' + faDigits(todayEvents) + '</strong><span>رویداد امروز</span></div>' +
-      '<div class="ticket-meta"><span>آمادگی اتصال</span><span>' + faDigits(connCount) + ' / ۳</span></div>' +
-      segBarHtml(connCount === 0 ? 0.12 : connCount / 3) +
-      '<button type="button" class="ticket-btn" ' + (connCount === 0 ? 'data-tab-go="settings"' : 'data-goday="' + (idx >= 0 ? idx : todayIdx()) + '"') + '>' +
-        (connCount === 0 ? 'راه‌اندازی و اتصال' : 'مشاهده امروز') +
-      '</button>' +
+      '<div class="ticker-msg" id="tickerMsg">' + esc(tCur.text) + '</div>' +
     '</div>' +
     '<div class="ticket-seam" aria-hidden="true"></div>' +
     '<div class="ticket-wing">' +
-      '<strong>' + (connCount > 0 ? '+' + faDigits(all.length) : '%' + faDigits(connPct)) + '</strong>' +
-      '<span>' + (connCount > 0 ? 'برنامه هفته' : 'تکمیل اتصال') + '</span>' +
+      '<strong class="ticker-nick" id="tickerNick">' + esc(tCur.nick) + '</strong>' +
+      '<span class="ticker-sub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/></svg>چت</span>' +
     '</div>' +
-  '</section>';
+  '</button>';
 
-  const sectionTitle = '<div class="sechead"><div class="sechead-title"><span class="gdot"></span><span>خلاصه و وضعیت هفته</span></div></div>';
-
-  const emeraldCard = '<div class="emerald-card">' +
-    '<small>' + (connCount > 0 ? 'وضعیت برنامه‌های فعال و مهلت‌ها' : 'راه‌اندازی آسان بدون قفل اولیه') + '</small>' +
-    '<strong>' + (connCount > 0 ? faDigits(all.length + nBook) + ' مورد فعال' : 'آماده اتصال') + '</strong>' +
-    '<span>' + (connCount === 0 ? 'از تنظیمات با یک میان‌بر دائمی وصل شوید (فقط خواندنی)' : (state.lastSync ? 'آخرین همگام‌سازی: ' + pf(new Date(state.lastSync), { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'همگام‌سازی شده و آماده')) + '</span>' +
-  '</div>';
-
-  const bento = '<div class="bento3">' +
-    '<button type="button" class="bento-tile" data-goday="' + (idx >= 0 ? idx : todayIdx()) + '">' +
-      '<small>غذا و ورزش</small>' +
+  const bento = '<div class="bento3 compact">' +
+    '<button type="button" class="bento-tile" style="--tile-c:var(--food)" data-goday="' + (idx >= 0 ? idx : todayIdx()) + '">' +
+      '<div class="bento-top"><small>غذا و ورزش</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3v18m0-12c2.5 0 3-2 3-6"/></svg></div>' +
       '<strong>' + faDigits(foodSportWeek) + '</strong>' +
       '<em>' + (state.connected ? 'وعده و سانس' : 'در انتظار اتصال') + '</em>' +
     '</button>' +
-    '<button type="button" class="bento-tile" data-tab-go="lms">' +
-      '<small>درس و آزمون</small>' +
+    '<button type="button" class="bento-tile" style="--tile-c:var(--asg)" data-tab-go="lms">' +
+      '<div class="bento-top"><small>درس و آزمون</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M7 11.5v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4"/></svg></div>' +
       '<strong>' + faDigits(upcomingLms) + '</strong>' +
       '<em>' + (lmsOn() ? 'مهلت پیش‌رو' : 'کورسز غیرفعال') + '</em>' +
     '</button>' +
-    '<button type="button" class="bento-tile" data-tab-go="books">' +
-      '<small>کتابخانه</small>' +
+    '<button type="button" class="bento-tile" style="--tile-c:var(--book)" data-tab-go="books">' +
+      '<div class="bento-top"><small>کتابخانه</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/></svg></div>' +
       '<strong>' + faDigits(booksCount) + '</strong>' +
       '<em>' + (libOn() ? 'کتاب امانتی' : 'کتابخانه غیرفعال') + '</em>' +
     '</button>' +
   '</div>';
 
-  const setupRow = '<button type="button" class="action-row" data-tab-go="settings">' +
-    '<div><strong>مدیریت اتصال و شخصی‌سازی برنامه</strong><small>راهنمای قدم‌به‌قدم سلف، کورسز، کتابخانه و ساعت وعده‌ها</small></div>' +
-    CHEV_L +
-  '</button>';
-
-  const bottomCta = '<button type="button" class="cta-grad" data-tab-go="settings">' +
-    '<span>' + (connCount === 3 ? 'تنظیمات و بروزرسانی سامانه‌ها' : 'راه‌اندازی و اتصال سامانه‌های دانشگاه') + '</span>' +
-    '<span class="cta-badge">' + (connCount === 3 ? 'متصل ✓' : faDigits(connCount) + ' از ۳') + '</span>' +
-  '</button>';
-
-  let h0 = 7, h1 = 23;
-  all.forEach(e => { h0 = Math.min(h0, Math.floor(e.start / 60)); h1 = Math.max(h1, Math.ceil(e.end / 60)); });
-  const HH = 40, H = (h1 - h0) * HH;
+  let h0 = 8, h1 = 20;
+  if (shown.length) {
+    const minH = Math.floor(Math.min(...shown.map(e => e.start)) / 60);
+    const maxH = Math.ceil(Math.max(...shown.map(e => e.end)) / 60);
+    h0 = Math.max(6, minH);
+    h1 = Math.min(24, maxH);
+    if (h1 - h0 < 6) {
+      h0 = Math.max(6, h0 - Math.ceil((6 - (h1 - h0)) / 2));
+      h1 = Math.min(24, h0 + 6);
+    }
+  }
+  const HH = 34, H = (h1 - h0) * HH;
   let axis = '';
-  for (let h = h0 + 1; h < h1; h++) axis += '<small style="top:' + ((h - h0) * HH) + 'px">' + faDigits(h) + '</small>';
-  let head = '<div class="dayhead" style="cursor:default"></div>', body = '<div class="axis" style="height:' + H + 'px">' + axis + '</div>';
+  for (let h = h0 + 1; h < h1; h++) {
+    axis += '<small class="' + (h % 2 === 0 ? 'major' : '') + '" style="top:' + ((h - h0) * HH) + 'px">' + faDigits(h) + '</small>';
+  }
+  const clockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  let head = '<div class="axis-corner">' + clockSvg + '</div>', body = '<div class="axis" style="height:' + H + 'px">' + axis + '</div>';
   const idxs = [];
   for (let d = 0; d < 7; d++) {
     const isToday = d === idx;
-    head += '<button type="button" class="dayhead' + (isToday ? ' today' : '') + '" data-goday="' + d + '"><span>' + DAYS_SHORT[d] + '</span><strong>' + pf(days[d], { day: 'numeric' }) + '</strong></button>';
     const list = shown.filter(e => e.day === d), lay = layoutLanes(list);
+    head += '<button type="button" class="dayhead' + (isToday ? ' today' : '') + (list.length ? ' has-ev' : '') + '" data-goday="' + d + '"><span>' + DAYS_SHORT[d] + '</span><strong>' + pf(days[d], { day: 'numeric' }) + '</strong></button>';
     let cells = '';
     list.forEach((e, i) => {
-      const top = (e.start - h0 * 60) / 60 * HH, hgt = Math.max(16, (e.end - e.start) / 60 * HH - 2), L = lay[i];
+      const top = (e.start - h0 * 60) / 60 * HH, hgt = Math.max(18, (e.end - e.start) / 60 * HH - 2), L = lay[i];
       const k = idxs.push(e) - 1;
-      cells += '<button type="button" class="blk t-' + e.type + (e.color === 'orange' ? ' used' : '') + (hasNote(e) ? ' hasnote' : '') + '" data-ev="' + k + '" aria-label="' + esc(e.title + ' ' + DAYS[d] + ' ' + fmt(e.start)) + '" style="top:' + top + 'px;height:' + hgt + 'px;inset-inline-start:' + (L.lane / L.lanes * 100) + '%;width:calc(' + (100 / L.lanes) + '% - 2px)"><span>' + esc(e.title) + '</span></button>';
+      const showTime = hgt >= 27;
+      cells += '<button type="button" class="blk t-' + e.type + (e.color === 'orange' ? ' used' : '') + (hasNote(e) ? ' hasnote' : '') + '" data-ev="' + k + '" aria-label="' + esc(e.title + ' ' + DAYS[d] + ' ' + fmt(e.start)) + '" style="top:' + top + 'px;height:' + hgt + 'px;inset-inline-start:calc(' + (L.lane / L.lanes * 100) + '% + 1px);width:calc(' + (100 / L.lanes) + '% - 3px)"><span>' + esc(e.title) + '</span>' + (showTime ? '<em>' + fmt(e.start) + '</em>' : '') + '</button>';
     });
     if (isToday) {
       const nm = now.getHours() * 60 + now.getMinutes();
@@ -1603,8 +1899,8 @@ function viewWeek() {
     ? '<div class="card empty">برنامهٔ شما هنوز خالی است. می‌توانید همین الان با دکمه «+» برنامه شخصی اضافه کنید یا از بخش <b>تنظیمات</b> سایت دانشگاه را وصل کنید.</div>'
     : '';
 
-  return heroTicket + syncStrip() + weekSwitch() + sectionTitle + emeraldCard + bento + setupRow + bottomCta + chipsRow(all, nBook) + emptyHint +
-    '<div class="card week" style="--hh:' + HH + 'px"><div class="row">' + head + '</div>' + dlRow + '<div class="row">' + body + '</div></div>';
+  return chatTicker + weekSwitch() + bento + chipsRow(all, nBook) + emptyHint +
+    '<div class="card week" style="--hh:' + HH + 'px"><div class="row week-top">' + head + '</div>' + dlRow + '<div class="row">' + body + '</div></div>';
 }
 
 function viewDay() {
@@ -2101,6 +2397,26 @@ function render() {
   $('weekLabel').textContent = (tab === 'settings' || tab === 'books' || tab === 'lms' || tab === 'chat')
     ? (tab === 'settings' ? 'راه‌اندازی، اتصال سامانه‌ها و شخصی‌سازی' : '')
     : (tab === 'day' ? pf(days[selDay], { day: 'numeric', month: 'long' }) : pf(days[0], { day: 'numeric', month: 'long' }) + ' تا ' + pf(days[6], { day: 'numeric', month: 'long' }));
+  const hb = $('hdrSyncBtn');
+  if (hb) {
+    const showHdrSync = (tab === 'week' || tab === 'day') && (state.connected || libOn() || lmsOn() || hasDirectSync());
+    hb.hidden = !showHdrSync;
+    if (showHdrSync) {
+      const syncing = busy || libBusy || lmsBusy;
+      hb.classList.toggle('spin', syncing);
+      let sTime = '';
+      if (state.lastSync) {
+        const d = new Date(state.lastSync);
+        sTime = pf(d, { month: 'numeric', day: 'numeric' }) + ' ' + pf(d, { hour: '2-digit', minute: '2-digit' });
+      }
+      const sLabel = syncing
+        ? (progress || 'در حال به‌روزرسانی…')
+        : needLogin
+          ? 'نیاز به ورود · به‌روزرسانی'
+          : (sTime ? 'آخرین به‌روزرسانی: ' + sTime : 'به‌روزرسانی پنل');
+      hb.innerHTML = '<span class="dot' + (needLogin ? ' off' : '') + '"></span><span>' + esc(sLabel) + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+    }
+  }
   $('refresh').hidden = (!state.connected && !libOn() && !lmsOn()) || tab === 'settings' || tab === 'chat';
   $('refresh').classList.toggle('spin', busy || libBusy || lmsBusy);
   $('fab').hidden = tab === 'settings' || tab === 'books' || tab === 'lms' || tab === 'chat';
@@ -2109,6 +2425,7 @@ function render() {
   const keep = $('main').scrollTop;
   $('main').innerHTML = tab === 'week' ? viewWeek() : tab === 'day' ? viewDay() : tab === 'books' ? viewBooks() : tab === 'lms' ? viewLms() : tab === 'chat' ? viewChat() : viewSettings();
   $('main').scrollTop = keep;
+  if (tab === 'week') { ensureTickerTimer(); chatPeekLoad(); }
   if (tab === 'chat') { chatAfter(); chatStart(); } else if (chatOn) chatStop();
 }
 
@@ -2567,6 +2884,12 @@ document.addEventListener('click', e => {
     return;
   }
   if ((x = q('[data-act]'))) { const a = x.dataset.act; if (a === 'login') login(); else if (a === 'liblogin') libLogin(); else if (a === 'libsync') doLibSync(); else if (a === 'lmslogin') lmsLogin(); else if (a === 'lmssync') doLmsSync(); else { queue = []; doSync(); } return; }
+  if (q('#hdrSyncBtn')) {
+    if (state.connected || libOn() || lmsOn()) refreshAll();
+    else if (hasDirectSync()) login();
+    else { tab = 'settings'; render(); $('main').scrollTop = 0; }
+    return;
+  }
   if (q('#refresh')) { refreshAll(); return; }
   if (q('#libLogout')) {
     if (!libLogoutArmed) { libLogoutArmed = setTimeout(() => { libLogoutArmed = null; render(); }, 3500); render(); return; }
