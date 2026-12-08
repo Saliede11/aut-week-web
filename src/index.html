@@ -236,6 +236,16 @@ body {
   gap: 12px;
 }
 .main > * { flex: none; }
+.main.chat-mode {
+  overflow: hidden;
+  padding: 0;
+  gap: 0;
+}
+.main.chat-mode > .chat-room {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -435,12 +445,14 @@ body {
 .ticket.ticker .ticket-seam::before { top: -6px; }
 .ticket.ticker .ticket-seam::after { bottom: -6px; }
 .ticket.ticker .ticket-wing {
-  width: 92px;
-  padding: 6px 10px;
-  gap: 2px;
+  width: 96px;
+  padding: 8px 10px;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
 }
 .ticket.ticker .ticket-wing .ticker-nick {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 800;
   line-height: 1.3;
   max-width: 100%;
@@ -448,6 +460,7 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: inherit;
+  text-align: center;
 }
 .ticket.ticker .ticket-wing .ticker-sub {
   display: inline-flex;
@@ -1334,33 +1347,256 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
 .pl.dis { opacity: .55; }
 .plist { display: flex; flex-direction: column; }
 
-.chat { padding: 0; overflow: hidden; }
-.chead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
-.chead span:last-child { color: var(--muted); }
-.clist { height: min(52vh, 420px); overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); }
-.cm { max-width: 86%; align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 4px; }
-.cm.mine { align-self: flex-end; background: var(--me-bg); border-color: transparent; color: var(--me); }
-.cm.admin-msg { border-color: var(--accent-border); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
-.cm .ch { display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--muted); }
-.cm .ch b { color: var(--ink); font-weight: 700; }
+.chat-room {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg);
+}
+.chead {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface);
+  font-size: 12.5px;
+}
+.chead-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--muted);
+}
+.chead-id b { color: var(--ink); font-weight: 700; }
+.chead-quota {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.clist {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background:
+    radial-gradient(circle at 18% 18%, color-mix(in srgb, var(--accent) 6%, transparent) 0%, transparent 52%),
+    radial-gradient(circle at 82% 82%, color-mix(in srgb, var(--ok) 4%, transparent) 0%, transparent 50%),
+    var(--bg);
+}
+.cm {
+  max-width: 82%;
+  align-self: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px 16px 16px 4px;
+  padding: 7px 12px 6px;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+.cm.mine {
+  align-self: flex-end;
+  background: var(--me-bg);
+  border-color: transparent;
+  color: var(--me);
+  border-radius: 16px 16px 4px 16px;
+}
+.cm.admin-msg {
+  border-color: var(--accent-border);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.cm .ch {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+}
+.cm .ch b { font-weight: 800; }
 .cm.mine .ch b { color: var(--me); }
-.cm.mine .ch { color: color-mix(in srgb, var(--me) 75%, transparent); }
-.cm .cbadge { font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
-.cm .cfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
-.cm .clike { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line-soft); background: var(--surface-2); color: var(--muted); border-radius: 999px; padding: 2px 9px; min-height: 26px; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: all .15s; }
-.cm .clike svg { width: 13px; height: 13px; flex: none; }
+.cm .cbadge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.cm .ctxt { white-space: pre-wrap; }
+.cm .cfoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.cm .ctime {
+  margin-inline-start: auto;
+  font-size: 10.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.cm.mine .ctime { color: color-mix(in srgb, var(--me) 72%, transparent); }
+.cm .clike {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface-2);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 2px 8px;
+  min-height: 24px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: all .15s;
+}
+.cm .clike svg { width: 12.5px; height: 12.5px; flex: none; }
 .cm .clike.liked { color: #fb7185; border-color: rgba(251,113,133,.45); background: rgba(251,113,133,.14); }
 .cm.mine .clike { background: color-mix(in srgb, var(--me) 12%, transparent); border-color: color-mix(in srgb, var(--me) 22%, transparent); color: var(--me); }
 .cm.mine .clike.liked { color: #fda4af; border-color: rgba(253,164,175,.5); background: rgba(251,113,133,.22); }
-.cm .flag { margin-inline-start: auto; font-size: 11px; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 2px 4px; }
-.cempty { margin: auto; color: var(--muted); font-size: 13px; text-align: center; }
-.cform { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); align-items: flex-end; }
-.cform textarea { flex: 1; min-width: 0; font-size: 15px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; resize: none; }
-.cform .btn { width: auto; padding-inline: 20px; }
-.ccount { padding: 0 14px 10px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
-.cerr { padding: 6px 14px; font-size: 12.5px; color: var(--danger); min-height: 0; }
+.cm .flag {
+  font-size: 10.5px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 2px 4px;
+  opacity: .78;
+}
+.cm .flag:hover { opacity: 1; color: var(--danger); }
+.cempty { margin: auto; color: var(--muted); font-size: 13px; text-align: center; line-height: 1.8; }
+.emoji-drawer {
+  flex: none;
+  padding: 8px 10px;
+  background: var(--surface);
+  border-top: 1px solid var(--line-soft);
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+.emoji-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  font-size: 20px;
+  line-height: 1;
+  min-height: 36px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background .12s, transform .1s;
+}
+.emoji-btn:hover { background: var(--surface-2); }
+.emoji-btn:active { transform: scale(.9); }
+.chat-bar {
+  flex: none;
+  background: var(--surface);
+  border-top: 1px solid var(--line-soft);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cform {
+  display: flex;
+  gap: 7px;
+  align-items: flex-end;
+}
+.chat-ico-btn {
+  appearance: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  transition: color .15s, border-color .15s, background .15s, transform .1s;
+}
+.chat-ico-btn[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+.chat-ico-btn svg { width: 20px; height: 20px; }
+.cinput-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 7px 12px;
+}
+.cinput-wrap textarea {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14.5px;
+  line-height: 1.45;
+  padding: 0;
+  margin: 0;
+  resize: none;
+  max-height: 92px;
+  outline: none;
+}
+.ccount-inline {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  padding-bottom: 2px;
+  flex: none;
+}
+.chat-send-btn {
+  appearance: none;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--lavender), var(--accent-strong));
+  color: var(--lavender-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  transition: opacity .15s, transform .12s;
+}
+.chat-send-btn:active { transform: scale(.93); }
+.chat-send-btn:disabled { opacity: .42; cursor: default; transform: none; }
+.chat-send-btn svg { width: 19px; height: 19px; }
+.cerr { padding: 4px 10px 0; font-size: 12px; color: var(--danger); min-height: 0; }
 .cerr:empty { display: none; }
-.cnote { font-size: 12px; color: var(--muted); margin: 4px 2px; }
 .link-box { background: var(--surface-2); border: 1px dashed var(--accent-border); border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .link-code { font-size: 18px; font-weight: 800; letter-spacing: 3px; color: var(--accent); direction: ltr; user-select: all; }
 .plist2 { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink); }
@@ -1813,7 +2049,6 @@ function viewWeek() {
     '<div class="ticket-seam" aria-hidden="true"></div>' +
     '<div class="ticket-wing">' +
       '<strong class="ticker-nick" id="tickerNick">' + esc(tCur.nick) + '</strong>' +
-      '<span class="ticker-sub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/></svg>چت</span>' +
     '</div>' +
   '</button>';
 
@@ -1923,7 +2158,7 @@ function viewDay() {
   const winHtml = winDay.map(it => '<button type="button" class="item t-' + lmsType(it) + '" data-lmsid="' + esc(it.id) + '"><span class="t">بازه<em>' + TYPES[lmsType(it)] + '</em></span><span class="n">' + esc(it.title) + '<small>' + esc(it.course) + '</small></span></button>').join('');
   html = winHtml + dlHtml + html;
   window.__evIdx = idxs;
-  return syncStrip() + weekSwitch() + strip + '<div class="agenda">' + html + '</div>';
+  return weekSwitch() + strip + '<div class="agenda">' + html + '</div>';
 }
 
 function libStrip() {
@@ -2320,29 +2555,69 @@ async function chatForget() {
   if (state.chat.token || TGM) await chatApi('/v1/forget', 'POST', {});
   state.chat = { consent: false, token: '', nick: '' }; chatMe = null; chatMsgs = []; chatLinkCode = ''; chatErr = ''; save(); render();
 }
-function chatPaint() { if (tab === 'chat' && $('main')) { const k = $('main').scrollTop; $('main').innerHTML = viewChat(); $('main').scrollTop = k; chatAfter(); } }
-function chatAfter() { const ta = $('chatInput'); if (ta) ta.value = chatDraft; chatDraw(true); chatCountPaint(); chatQuotaPaint(); }
-function chatQuotaPaint() { const q = $('chatQuota'); if (q && chatMe) q.textContent = 'باقی‌مانده امروز: ' + faDigits(String(chatMe.remaining)) + ' از ' + faDigits(String(chatMe.limit)) + ' نویسه'; chatCountPaint(); }
+const CHAT_EMOJIS = ['👍', '❤️', '😂', '🔥', '👏', '🎉', '😍', '🤔', '😭', '🙏', '✨', '💯', '🤝', '👀', '😅', '😎'];
+const CHAT_NICK_COLORS = ['#a78bfa', '#34d399', '#fbbf24', '#60a5fa', '#fb7185', '#2dd4bf', '#f472b6'];
+let emojiOpen = false;
+function nickColor(nick) {
+  let h = 0; const s = String(nick || '');
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return CHAT_NICK_COLORS[h % CHAT_NICK_COLORS.length];
+}
+function isChatRoomActive() {
+  return !!(tab === 'chat' && chatUnlocked() && state.chat.consent && !(WEB && !TGM && !state.chat.token) && chatMe && chatMe.nick);
+}
+function chatPaint() {
+  if (tab === 'chat' && $('main')) {
+    $('main').classList.toggle('chat-mode', isChatRoomActive());
+    const k = $('main').scrollTop;
+    $('main').innerHTML = viewChat();
+    $('main').scrollTop = k;
+    chatAfter();
+  }
+}
+function chatAutoResize() {
+  const ta = $('chatInput'); if (!ta) return;
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 92) + 'px';
+}
+function chatAfter() { const ta = $('chatInput'); if (ta) { ta.value = chatDraft; chatAutoResize(); } chatDraw(true); chatCountPaint(); chatQuotaPaint(); }
+function chatQuotaPaint() { const q = $('chatQuota'); if (q && chatMe) q.textContent = 'سهمیه: ' + faDigits(String(chatMe.remaining)) + '/' + faDigits(String(chatMe.limit)); chatCountPaint(); }
 function chatCountPaint() {
   const c = $('chatCount'), ta = $('chatInput'); if (!c || !ta) return;
-  chatDraft = ta.value; const n = [...ta.value].length, left = chatMe ? chatMe.remaining - n : 0;
-  c.innerHTML = '<span>' + faDigits(String(n)) + ' / ۱۰۰</span><span style="' + (left < 0 ? 'color:var(--danger)' : '') + '">' + (chatMe ? 'بعد از ارسال: ' + faDigits(String(left)) : '') + '</span>';
+  chatDraft = ta.value; chatAutoResize();
+  const n = [...ta.value].length, left = chatMe ? chatMe.remaining - n : 0;
+  c.textContent = faDigits(String(n)) + '/۱۰۰';
+  c.style.color = left < 0 ? 'var(--danger)' : '';
   const b = $('chatSend'); if (b) b.disabled = !n || left < 0;
+}
+function chatInsertEmoji(em) {
+  const ta = $('chatInput'); if (!ta) return;
+  const start = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+  const end = ta.selectionEnd != null ? ta.selectionEnd : ta.value.length;
+  const next = ta.value.slice(0, start) + em + ta.value.slice(end);
+  if ([...next].length > 100) return;
+  ta.value = next;
+  const pos = start + em.length;
+  try { ta.setSelectionRange(pos, pos); } catch (_) {}
+  ta.focus();
+  chatCountPaint();
 }
 function chatDraw(stick) {
   const l = $('chatList'); if (!l) return;
-  const near = l.scrollHeight - l.scrollTop - l.clientHeight < 80;
+  const near = l.scrollHeight - l.scrollTop - l.clientHeight < 90;
   l.innerHTML = chatMsgs.length ? chatMsgs.map(m => {
     const mine = chatMe && !m.isAdmin && m.nick === chatMe.nick;
     const heart = '<svg viewBox="0 0 24 24" fill="' + (m.liked ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.35-9.2-8.4C1.2 9.15 2.7 5.5 6.2 5.1c2-.23 3.7.72 4.8 2.2 1.1-1.48 2.8-2.43 4.8-2.2 3.5.4 5 4.05 3.4 7-2.2 4.05-9.2 8.4-9.2 8.4z"/></svg>';
     const likeCnt = m.likes ? '<span>' + faDigits(String(m.likes)) + '</span>' : '';
+    const nCol = mine ? '' : (m.isAdmin ? 'var(--accent)' : nickColor(m.nick));
+    const tm = faDigits(pf(new Date(m.ts), { hour: '2-digit', minute: '2-digit' }) || '');
     return '<div class="cm' + (mine ? ' mine' : '') + (m.isAdmin ? ' admin-msg' : '') + '">' +
-      '<div class="ch"><b>' + esc(m.nick) + '</b>' + (m.isAdmin ? '<span class="cbadge">مدیریت</span>' : '') + '<span>' + faDigits(pf(new Date(m.ts), { hour: '2-digit', minute: '2-digit' }) || '') + '</span></div>' +
-      '<div>' + esc(m.text) + '</div>' +
-      '<div class="cfoot"><button class="clike' + (m.liked ? ' liked' : '') + '" type="button" data-chatlike="' + m.id + '" aria-label="لایک پیام">' + heart + likeCnt + '</button>' + (mine || m.isAdmin ? '' : '<button class="flag" type="button" data-chatreport="' + m.id + '" aria-label="گزارش پیام">گزارش</button>') + '</div>' +
+      '<div class="ch"><b' + (nCol ? ' style="color:' + nCol + '"' : '') + '>' + esc(m.nick) + '</b>' + (m.isAdmin ? '<span class="cbadge">مدیریت</span>' : '') + '</div>' +
+      '<div class="ctxt">' + esc(m.text) + '</div>' +
+      '<div class="cfoot"><button class="clike' + (m.liked ? ' liked' : '') + '" type="button" data-chatlike="' + m.id + '" aria-label="لایک پیام">' + heart + likeCnt + '</button>' + (mine || m.isAdmin ? '' : '<button class="flag" type="button" data-chatreport="' + m.id + '" aria-label="گزارش پیام">گزارش</button>') + '<span class="ctime">' + tm + '</span></div>' +
     '</div>';
-  }).join('') : '<div class="cempty">هنوز پیامی نیست. اولین نفر باشید.<br>پیام‌ها ۲۴ ساعت بعد پاک می‌شوند.</div>';
-  if (stick && (near || chatMsgs.length < 3)) l.scrollTop = l.scrollHeight;
+  }).join('') : '<div class="cempty">هنوز پیامی نیست.<br>اولین پیام گروه را بفرستید 👋</div>';
+  if (stick && (near || chatMsgs.length < 4)) l.scrollTop = l.scrollHeight;
 }
 function viewChat() {
   if (!chatUnlocked()) return '<section class="card sec"><h2>چت دانشجوها</h2><p>چت فقط برای دانشجوهای دانشگاه است و بعد از اولین به‌روزرسانی موفق سایت رزرو غذا باز می‌شود.</p><button class="btn" type="button" data-tab-go="settings">رفتن به تنظیمات</button></section>';
@@ -2351,7 +2626,7 @@ function viewChat() {
       '<p>برای اینکه در گوشی، دسکتاپ و وب دقیقاً یک نام مستعار ثابت داشته باشید، چت از طریق حساب تلگرام شما همگام می‌شود.</p>' +
       '<a class="btn" href="https://t.me/polycobs_bot" target="_blank" rel="noopener">باز کردن در تلگرام</a>' +
       '<div style="border-top:1px solid var(--line);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:8px">' +
-        '<p style="margin:0;font-size:13px">یا در مینی‌اپ تلگرام داخل بخش تنظیمات/چت دکمهٔ «کد اتصال مرورگر» را بزنید و کد ۶ رقمی را اینجا وارد کنید:</p>' +
+        '<p style="margin:0;font-size:13px">یا از داخل بخش تنظیمات مینی‌اپ تلگرام کد ۶ رقمی را بگیرید و اینجا وارد کنید:</p>' +
         '<input id="linkCodeInput" maxlength="6" dir="ltr" autocomplete="off" placeholder="کد ۶ رقمی (مثلاً AB3X9K)" style="text-align:center;letter-spacing:3px;font-weight:700">' +
         '<div class="cerr" id="chatErr">' + esc(chatErr) + '</div>' +
         '<button class="btn ghost" type="button" data-chat="redeem">اتصال این مرورگر به اکانت من</button>' +
@@ -2366,10 +2641,21 @@ function viewChat() {
   if ((!TGM && !state.chat.token) || !chatMe) return '<section class="card sec"><h2>چت دانشجوها</h2><p id="chatStatus">' + (chatErr ? esc(chatErr) : 'در حال اتصال…') + '</p>' + (chatErr ? '<button class="btn" type="button" data-chat="retry">تلاش دوباره</button>' : '') + '</section>';
   if (!chatMe.nick) return '<section class="card sec"><h2>انتخاب نام مستعار دائمی</h2><p>این نام فقط یک‌بار ثبت می‌شود و در همهٔ دستگاه‌های شما یکسان خواهد بود. از نام واقعی یا شماره دانشجویی استفاده نکنید.</p>' +
     '<input id="nickInput" maxlength="20" autocomplete="off" placeholder="مثلاً ستارهٔ شمالی" aria-label="نام مستعار"><div class="cerr" id="chatErr">' + esc(chatErr) + '</div><button class="btn" type="button" data-chat="nick">ثبت دائمی نام مستعار</button></section>';
-  return '<section class="card chat"><div class="chead"><span>شما: <b>' + esc(chatMe.nick) + '</b></span><span id="chatQuota"></span></div><div class="clist" id="chatList" role="log" aria-live="polite"></div><div class="cerr" id="chatErr">' + esc(chatErr) + '</div>' +
-    '<div class="cform"><textarea id="chatInput" rows="2" maxlength="100" placeholder="پیام شما (حداکثر ۱۰۰ نویسه)" aria-label="پیام"></textarea><button class="btn" id="chatSend" type="button" disabled>ارسال</button></div><div class="ccount" id="chatCount"></div></section>' +
-    (TGM ? '<div class="link-box"><span style="font-size:12px;color:var(--muted)">' + (chatLinkCode ? 'کد اتصال مرورگر (۱۰ دقیقه اعتبار):' : 'می‌خواهید همین اکانت را در مرورگر وب باز کنید؟') + '</span>' + (chatLinkCode ? '<strong class="link-code">' + esc(chatLinkCode) + '</strong>' : '') + '<button class="btn ghost sm" type="button" data-chat="linkcode">' + (chatLinkCode ? 'کد جدید' : 'ساخت کد اتصال مرورگر') + '</button></div>' : '') +
-    '<p class="cnote">پیام‌ها ۲۴ ساعت بعد پاک می‌شوند. نام مستعار شما در همهٔ دستگاه‌ها یکسان است.</p>';
+  const smileIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>';
+  const sendIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
+  return '<section class="chat-room">' +
+    '<div class="chead"><span class="chead-id"><span class="gdot pulse" aria-hidden="true"></span><span>گروه دانشجوها · <b>' + esc(chatMe.nick) + '</b></span></span><span class="chead-quota" id="chatQuota"></span></div>' +
+    '<div class="clist" id="chatList" role="log" aria-live="polite"></div>' +
+    '<div class="emoji-drawer" id="emojiDrawer"' + (emojiOpen ? '' : ' hidden') + '>' + CHAT_EMOJIS.map(e => '<button class="emoji-btn" type="button" data-emoji="' + e + '" aria-label="ایموجی ' + e + '">' + e + '</button>').join('') + '</div>' +
+    '<div class="chat-bar">' +
+      '<div class="cerr" id="chatErr">' + esc(chatErr) + '</div>' +
+      '<div class="cform">' +
+        '<button class="chat-ico-btn" id="emojiBtn" type="button" aria-label="انتخاب ایموجی" aria-pressed="' + emojiOpen + '">' + smileIcon + '</button>' +
+        '<div class="cinput-wrap"><textarea id="chatInput" rows="1" maxlength="100" placeholder="پیام بنویسید…" aria-label="پیام"></textarea><span class="ccount-inline" id="chatCount"></span></div>' +
+        '<button class="chat-send-btn" id="chatSend" type="button" aria-label="ارسال پیام" disabled>' + sendIcon + '</button>' +
+      '</div>' +
+    '</div>' +
+  '</section>';
 }
 
 const credCapable = () => NATIVE && !WEB && typeof Native.armCapture === 'function';
@@ -2514,10 +2800,11 @@ function render() {
   $('themeBtn').innerHTML = effectiveDark() ? SUN : MOON;
   document.querySelectorAll('#tabs button').forEach(b => { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const keep = $('main').scrollTop;
+  $('main').classList.toggle('chat-mode', isChatRoomActive());
   $('main').innerHTML = tab === 'week' ? viewWeek() : tab === 'day' ? viewDay() : tab === 'books' ? viewBooks() : tab === 'lms' ? viewLms() : tab === 'chat' ? viewChat() : viewSettings();
   $('main').scrollTop = keep;
   if (tab === 'week') { ensureTickerTimer(); chatPeekLoad(); }
-  if (tab === 'chat') { chatAfter(); chatStart(); } else if (chatOn) chatStop();
+  if (tab === 'chat') { chatAfter(); chatStart(); } else { emojiOpen = false; if (chatOn) chatStop(); }
 }
 
 function closeSheet() { const s = $('scrim'); if (s) s.remove(); }
@@ -2927,7 +3214,9 @@ document.addEventListener('click', e => {
   }
   if ((x = q('[data-chatlike]'))) { chatLike(Number(x.dataset.chatlike)); return; }
   if ((x = q('[data-chatreport]'))) { chatReport(Number(x.dataset.chatreport)); return; }
-  if (q('#chatSend')) { chatSend(); return; }
+  if (q('#emojiBtn')) { emojiOpen = !emojiOpen; const d = $('emojiDrawer'), b = $('emojiBtn'); if (d) d.hidden = !emojiOpen; if (b) b.setAttribute('aria-pressed', String(emojiOpen)); return; }
+  if ((x = q('[data-emoji]'))) { chatInsertEmoji(x.dataset.emoji); return; }
+  if (q('#chatSend')) { emojiOpen = false; const d = $('emojiDrawer'), b = $('emojiBtn'); if (d) d.hidden = true; if (b) b.setAttribute('aria-pressed', 'false'); chatSend(); return; }
   if (q('#themeBtn')) { state.theme = effectiveDark() ? 'light' : 'dark'; save(); applyTheme(); render(); return; }
   if ((x = q('[data-theme-set]'))) { state.theme = x.dataset.themeSet; save(); applyTheme(); render(); return; }
   if (q('#wgOpenLms')) { try { window.open(LMS_URL, '_blank'); } catch (err) {} return; }
