@@ -391,42 +391,32 @@ body {
   width: 100%;
   text-align: start;
   cursor: pointer;
-  min-height: 54px;
-  border-radius: 16px;
+  min-height: 44px;
+  border-radius: 15px;
   padding: 0;
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 10%, transparent);
   transition: border-color .15s, transform .12s;
 }
 .ticket.ticker:active { transform: scale(.988); }
 .ticket.ticker:hover { border-color: var(--accent-border); }
 .ticket.ticker .ticket-main {
-  padding: 8px 12px;
-  gap: 2px;
-  justify-content: center;
-}
-.ticker-head {
+  padding: 8px 14px;
   display: flex;
+  flex-direction: row;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+  justify-content: flex-start;
+  min-width: 0;
 }
-.ticker-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--muted);
+.ticket.ticker .ticker-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
 }
-.ticker-badge .gdot { width: 6px; height: 6px; }
-.ticker-meta {
-  font-size: 10px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.ticker-msg {
-  font-size: 12.5px;
+.ticket.ticker .ticker-msg {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
   font-weight: 600;
   color: var(--ink);
   line-height: 1.45;
@@ -438,35 +428,36 @@ body {
 }
 .ticket.ticker .ticket-seam::before,
 .ticket.ticker .ticket-seam::after {
-  width: 12px;
-  height: 12px;
-  inset-inline-start: -7px;
+  width: 11px;
+  height: 11px;
+  inset-inline-start: -6px;
 }
-.ticket.ticker .ticket-seam::before { top: -7px; }
-.ticket.ticker .ticket-seam::after { bottom: -7px; }
+.ticket.ticker .ticket-seam::before { top: -6px; }
+.ticket.ticker .ticket-seam::after { bottom: -6px; }
 .ticket.ticker .ticket-wing {
-  width: 96px;
-  padding: 6px 8px;
+  width: 92px;
+  padding: 6px 10px;
   gap: 2px;
 }
-.ticker-nick {
+.ticket.ticker .ticket-wing .ticker-nick {
   font-size: 12px;
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.3;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: inherit;
 }
-.ticker-sub {
+.ticket.ticker .ticket-wing .ticker-sub {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   font-size: 9.5px;
   font-weight: 700;
-  opacity: .8;
+  opacity: .82;
 }
-.ticker-sub svg { width: 10px; height: 10px; }
+.ticket.ticker .ticker-wing .ticker-sub svg { width: 10px; height: 10px; }
 .tick-anim { animation: tickIn .35s ease; }
 @keyframes tickIn {
   from { opacity: 0; transform: translateY(4px); }
@@ -1344,15 +1335,24 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
 .plist { display: flex; flex-direction: column; }
 
 .chat { padding: 0; overflow: hidden; }
-.chead { display: flex; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.chead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
 .chead span:last-child { color: var(--muted); }
 .clist { height: min(52vh, 420px); overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); }
-.cm { max-width: 86%; align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.cm { max-width: 86%; align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 4px; }
 .cm.mine { align-self: flex-end; background: var(--me-bg); border-color: transparent; color: var(--me); }
+.cm.admin-msg { border-color: var(--accent-border); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
 .cm .ch { display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--muted); }
 .cm .ch b { color: var(--ink); font-weight: 700; }
 .cm.mine .ch b { color: var(--me); }
-.cm .flag { margin-inline-start: auto; font-size: 11px; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0 2px; }
+.cm.mine .ch { color: color-mix(in srgb, var(--me) 75%, transparent); }
+.cm .cbadge { font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.cm .cfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.cm .clike { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line-soft); background: var(--surface-2); color: var(--muted); border-radius: 999px; padding: 2px 9px; min-height: 26px; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: all .15s; }
+.cm .clike svg { width: 13px; height: 13px; flex: none; }
+.cm .clike.liked { color: #fb7185; border-color: rgba(251,113,133,.45); background: rgba(251,113,133,.14); }
+.cm.mine .clike { background: color-mix(in srgb, var(--me) 12%, transparent); border-color: color-mix(in srgb, var(--me) 22%, transparent); color: var(--me); }
+.cm.mine .clike.liked { color: #fda4af; border-color: rgba(253,164,175,.5); background: rgba(251,113,133,.22); }
+.cm .flag { margin-inline-start: auto; font-size: 11px; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 2px 4px; }
 .cempty { margin: auto; color: var(--muted); font-size: 13px; text-align: center; }
 .cform { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); align-items: flex-end; }
 .cform textarea { flex: 1; min-width: 0; font-size: 15px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; resize: none; }
@@ -1361,6 +1361,8 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
 .cerr { padding: 6px 14px; font-size: 12.5px; color: var(--danger); min-height: 0; }
 .cerr:empty { display: none; }
 .cnote { font-size: 12px; color: var(--muted); margin: 4px 2px; }
+.link-box { background: var(--surface-2); border: 1px dashed var(--accent-border); border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.link-code { font-size: 18px; font-weight: 800; letter-spacing: 3px; color: var(--accent); direction: ltr; user-select: all; }
 .plist2 { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink); }
 
 .used { opacity: .55; }
@@ -1729,37 +1731,32 @@ let tickerIdx = 0, tickerTimer = null, lastPeekAt = 0;
 function tickerItems() {
   if (chatMsgs.length) {
     return chatMsgs.slice(-30).reverse().map(m => ({
-      nick: m.nick || 'دانشجو',
-      text: m.text || '',
-      ts: m.ts || 0
+      nick: m.isAdmin ? 'مدیریت' : (m.nick || 'دانشجو'),
+      text: m.text || ''
     }));
   }
   if (!chatUnlocked()) {
     return [
-      { nick: 'چت دانشجو', text: 'پس از اتصال به سلف، پیام‌های دانشجویان اینجا نمایش داده می‌شود', ts: 0 },
-      { nick: 'حریم خصوصی', text: 'نام واقعی و شماره دانشجویی هرگز در چت عمومی نمایش داده نمی‌شود', ts: 0 }
+      { nick: 'چت دانشجو', text: 'پس از اتصال به سلف، پیام‌های دانشجویان اینجا نمایش داده می‌شود' },
+      { nick: 'حریم خصوصی', text: 'نام واقعی و شماره دانشجویی هرگز در چت عمومی نمایش داده نمی‌شود' }
     ];
   }
   if (!state.chat.consent) {
     return [
-      { nick: 'چت زنده', text: 'برای مشاهده و ارسال پیام در چت دانشجویی اینجا بزنید', ts: 0 },
-      { nick: '۲۴ ساعته', text: 'پیام‌های دانشجویان با نام مستعار و ماندگاری ۲۴ ساعته', ts: 0 }
+      { nick: 'چت زنده', text: 'برای مشاهده و ارسال پیام در چت دانشجویی اینجا بزنید' },
+      { nick: '۲۴ ساعته', text: 'پیام‌های دانشجویان با نام مستعار یکتا و ماندگاری ۲۴ ساعته' }
     ];
   }
-  return [{ nick: 'گفتگو', text: 'هنوز پیامی ثبت نشده است؛ برای ارسال اولین پیام کلیک کنید', ts: 0 }];
+  return [{ nick: 'گفتگو', text: 'هنوز پیامی ثبت نشده است؛ برای ارسال اولین پیام کلیک کنید' }];
 }
 function paintTicker(animate) {
   const card = $('chatTicker'); if (!card) return;
   const list = tickerItems();
   const pos = list.length ? (tickerIdx % list.length) : 0;
   const cur = list[pos] || list[0];
-  const nEl = $('tickerNick'), mEl = $('tickerMsg'), tEl = $('tickerMeta');
+  const nEl = $('tickerNick'), mEl = $('tickerMsg');
   if (nEl) nEl.textContent = cur.nick;
   if (mEl) mEl.textContent = cur.text;
-  if (tEl) {
-    const tm = cur.ts ? pf(new Date(cur.ts), { hour: '2-digit', minute: '2-digit' }) : '';
-    tEl.textContent = (chatMsgs.length > 1 ? faDigits((pos + 1) + '/' + list.length) + (tm ? ' · ' : '') : '') + tm;
-  }
   if (animate && nEl && mEl) {
     [nEl, mEl].forEach(el => { el.classList.remove('tick-anim'); void el.offsetWidth; el.classList.add('tick-anim'); });
   }
@@ -1776,6 +1773,7 @@ function ensureTickerTimer() {
 }
 async function chatPeekLoad() {
   if (!chatUnlocked() || (!state.chat.consent && (!TGM ? !state.chat.token : true))) return;
+  if (WEB && !TGM && !state.chat.token) return;
   if (Date.now() - lastPeekAt < 35000) return;
   lastPeekAt = Date.now();
   try {
@@ -1783,7 +1781,10 @@ async function chatPeekLoad() {
     const last = chatMsgs.length ? chatMsgs[chatMsgs.length - 1].id : 0;
     const r = await chatApi('/v1/messages?since=' + last, 'GET');
     if (r.ok) {
-      if (r.body.me) chatMe = r.body.me;
+      if (r.body.me) {
+        chatMe = r.body.me;
+        if (chatMe.nick && state.chat.nick !== chatMe.nick) { state.chat.nick = chatMe.nick; save(); }
+      }
       chatMerge(r.body.messages || []);
       paintTicker(false);
     }
@@ -1803,15 +1804,10 @@ function viewWeek() {
 
   const tList = tickerItems();
   const tCur = tList[tickerIdx % tList.length] || tList[0];
-  const tTm = tCur.ts ? pf(new Date(tCur.ts), { hour: '2-digit', minute: '2-digit' }) : '';
-  const tMeta = (chatMsgs.length > 1 ? faDigits(((tickerIdx % tList.length) + 1) + '/' + tList.length) + (tTm ? ' · ' : '') : '') + tTm;
 
-  const chatTicker = '<button type="button" class="ticket ticker" id="chatTicker" data-tab-go="chat" aria-label="پیش‌نمایش زنده چت دانشجوها">' +
+  const chatTicker = '<button type="button" class="ticket ticker" id="chatTicker" data-tab-go="chat" aria-label="چت دانشجوها">' +
     '<div class="ticket-main">' +
-      '<div class="ticker-head">' +
-        '<span class="ticker-badge"><span class="gdot pulse"></span><span>پیش‌نمایش زنده چت</span></span>' +
-        '<span class="ticker-meta" id="tickerMeta">' + esc(tMeta) + '</span>' +
-      '</div>' +
+      '<span class="gdot pulse ticker-dot" aria-hidden="true"></span>' +
       '<div class="ticker-msg" id="tickerMsg">' + esc(tCur.text) + '</div>' +
     '</div>' +
     '<div class="ticket-seam" aria-hidden="true"></div>' +
@@ -2123,10 +2119,11 @@ function pairedSheet(msg) {
 // ---------------------------------------------------------------- Chat
 const CHAT_URL = window.__CHAT_URL || 'https://aut-week-chat.sam-smit-1998.workers.dev';
 const chatUnlocked = () => !!(state.connected && state.lastSync);
-let chatMsgs = [], chatMe = null, chatWs = null, chatPollT = null, chatPing = null, chatErr = '', chatBusy = false, chatReady = false, chatFails = 0, chatRetry = null, chatOn = false, chatDraft = '';
+let chatMsgs = [], chatMe = null, chatWs = null, chatPollT = null, chatPing = null, chatErr = '', chatBusy = false, chatReady = false, chatFails = 0, chatRetry = null, chatOn = false, chatDraft = '', chatLinkCode = '';
 const CHAT_ERR = {
-  network: 'اتصال به سرور چت برقرار نشد. اینترنت را بررسی کنید.', bad_tg: 'تأیید حساب تلگرام انجام نشد. برنامه را از داخل تلگرام دوباره باز کنید.', tg_expired: 'نشست تلگرام قدیمی شده است. برنامه را ببندید و دوباره از تلگرام باز کنید.', tg_not_configured: 'سرور هنوز برای تلگرام تنظیم نشده است.', unauthorized: 'شناسهٔ این دستگاه در سرور پیدا نشد. دوباره وصل می‌شویم.', banned: 'دسترسی این دستگاه به چت بسته شده است.',
-  need_nick: 'اول یک نام مستعار انتخاب کنید.', bad_nick: 'نام مستعار باید ۲ تا ۲۰ حرف یا عدد باشد (فقط عدد نباشد).', reserved_nick: 'این نام مجاز نیست.', nick_taken: 'این نام مستعار را کسی دیگر برداشته است.',
+  network: 'اتصال به سرور چت برقرار نشد. اینترنت را بررسی کنید.', bad_tg: 'تأیید حساب تلگرام انجام نشد. برنامه را از داخل تلگرام دوباره باز کنید.', tg_expired: 'نشست تلگرام قدیمی شده است. برنامه را ببندید و دوباره از تلگرام باز کنید.', tg_not_configured: 'سرور هنوز برای تلگرام تنظیم نشده است.', unauthorized: 'شناسهٔ این دستگاه در سرور پیدا نشد. دوباره وصل می‌شویم.', banned: 'دسترسی این اکانت به چت بسته شده است.',
+  need_nick: 'اول یک نام مستعار انتخاب کنید.', bad_nick: 'نام مستعار باید ۲ تا ۲۰ حرف یا عدد باشد (فقط عدد نباشد).', reserved_nick: 'این نام مجاز نیست.', nick_taken: 'این نام مستعار را کسی دیگر برداشته است.', nick_locked: 'نام مستعار هر اکانت فقط یک‌بار قابل تنظیم است و بین همهٔ دستگاه‌ها ثابت می‌ماند.',
+  bad_code: 'کد اتصال نامعتبر یا منقضی شده است. از داخل تلگرام کد جدید بسازید.', cannot_report: 'پیام رسمی مدیریت قابل گزارش نیست.',
   empty: 'پیام خالی است.', too_long: 'پیام بیشتر از ۱۰۰ نویسه است.', no_links: 'فرستادن لینک و آیدی مجاز نیست.', slow_down: 'کمی صبر کنید و دوباره بفرستید.', quota: 'سهمیهٔ امروز شما کم است. فردا دوباره تازه می‌شود.',
   too_many_registrations: 'از این شبکه امروز ثبت‌نام زیادی شده است. بعداً دوباره امتحان کنید.', server: 'خطای سرور. کمی بعد دوباره امتحان کنید.'
 };
@@ -2154,17 +2151,40 @@ async function chatEnsure() {
   if (TGM) {
     const r = await chatApi('/v1/tg', 'POST', {});
     if (!r.ok) { chatErr = chatText(r.body.error); return false; }
-    chatMe = r.body.me; return true;
+    chatMe = r.body.me;
+    if (chatMe.nick !== state.chat.nick) { state.chat.nick = chatMe.nick; save(); }
+    return true;
   }
-  if (state.chat.token) return true;
+  if (state.chat.token) {
+    if (chatMe) return true;
+    const r = await chatApi('/v1/me', 'GET');
+    if (r.ok && r.body.me) {
+      chatMe = r.body.me;
+      if (chatMe.nick !== state.chat.nick) { state.chat.nick = chatMe.nick; save(); }
+      return true;
+    }
+    if (r.status === 401) chatLostToken();
+    else { chatErr = chatText(r.body.error); return false; }
+  }
+  if (WEB) return false; // Standalone web must link from Telegram so every device shares ONE account & nickname
   const info = chatOsInfo(); let app = ''; try { app = NATIVE ? String(Native.version()) : ''; } catch (e) {}
-  const r = await chatApi('/v1/register', 'POST', { platform: info.platform, os: info.os, app: app || (WEB ? 'web' : '') }, true);
+  const r = await chatApi('/v1/register', 'POST', { platform: info.platform, os: info.os, app: app || '' }, true);
   if (!r.ok) { chatErr = chatText(r.body.error); return false; }
   state.chat.token = r.body.token; chatMe = r.body.me; save(); return true;
 }
 function chatMerge(list) {
-  const have = new Set(chatMsgs.map(m => m.id));
-  list.forEach(m => { if (!have.has(m.id)) chatMsgs.push(m); });
+  const byId = new Map(chatMsgs.map(m => [m.id, m]));
+  list.forEach(m => {
+    const old = byId.get(m.id);
+    if (old) {
+      old.likes = m.likes || 0;
+      if (typeof m.liked === 'boolean') old.liked = m.liked;
+      old.isAdmin = !!m.isAdmin;
+    } else {
+      chatMsgs.push(m);
+      byId.set(m.id, m);
+    }
+  });
   chatMsgs.sort((a, b) => a.id - b.id);
   const cut = Date.now() - 24 * 3600 * 1000; chatMsgs = chatMsgs.filter(m => m.ts > cut).slice(-300);
 }
@@ -2174,6 +2194,7 @@ function chatStop() {
 }
 async function chatStart() {
   if (chatOn || !chatUnlocked() || !state.chat.consent || tab !== 'chat') return;
+  if (WEB && !TGM && !state.chat.token) return;
   chatOn = true; chatFails = 0; chatErr = '';
   if (!(await chatEnsure())) { chatOn = false; chatPaint(); return; }
   chatPaint();
@@ -2188,10 +2209,24 @@ function chatConnect() {
   ws.onopen = () => { opened = true; ws.send(JSON.stringify(TGM ? Object.assign({ t: 'auth', init: Native.tgInit(), since: 0 }, Native.tgMeta() || {}) : { t: 'auth', token: state.chat.token, since: 0 })); };
   ws.onmessage = ev => {
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-    if (m.t === 'ready') { chatFails = 0; chatReady = true; chatMe = m.me; chatMsgs = []; chatMerge(m.messages || []); chatErr = ''; clearInterval(chatPing); chatPing = setInterval(() => { try { ws.send('{"t":"ping"}'); } catch (e) {} }, 30000); chatPaint(); }
-    else if (m.t === 'msg') { chatMerge([m.m]); chatDraw(true); }
-    else if (m.t === 'me') { chatMe = m.me; chatQuotaPaint(); }
-    else if (m.t === 'error') { chatHandleErr(m); }
+    if (m.t === 'ready') {
+      chatFails = 0; chatReady = true; chatMe = m.me;
+      if (chatMe && state.chat.nick !== chatMe.nick) { state.chat.nick = chatMe.nick; save(); }
+      chatMsgs = []; chatMerge(m.messages || []); chatErr = '';
+      clearInterval(chatPing); chatPing = setInterval(() => { try { ws.send('{"t":"ping"}'); } catch (e) {} }, 30000);
+      chatPaint();
+    } else if (m.t === 'msg') { chatMerge([m.m]); chatDraw(true); }
+    else if (m.t === 'like') {
+      const target = chatMsgs.find(x => x.id === m.id);
+      if (target) { target.likes = m.likes; chatDraw(false); }
+    } else if (m.t === 'liked') {
+      const target = chatMsgs.find(x => x.id === m.id);
+      if (target) { target.likes = m.likes; target.liked = !!m.liked; chatDraw(false); }
+    } else if (m.t === 'me') {
+      chatMe = m.me;
+      if (chatMe && state.chat.nick !== chatMe.nick) { state.chat.nick = chatMe.nick; save(); }
+      chatQuotaPaint();
+    } else if (m.t === 'error') { chatHandleErr(m); }
   };
   ws.onclose = () => {
     chatReady = false; clearInterval(chatPing);
@@ -2206,8 +2241,11 @@ async function chatPoll() {
   const last = chatMsgs.length ? chatMsgs[chatMsgs.length - 1].id : 0;
   const r = await chatApi('/v1/messages?since=' + last, 'GET');
   if (!chatOn) return;
-  if (r.ok) { chatMe = r.body.me; chatReady = true; chatErr = ''; chatMerge(r.body.messages || []); chatPaint(); }
-  else chatHandleErr(r.body);
+  if (r.ok) {
+    chatMe = r.body.me;
+    if (chatMe && state.chat.nick !== chatMe.nick) { state.chat.nick = chatMe.nick; save(); }
+    chatReady = true; chatErr = ''; chatMerge(r.body.messages || []); chatPaint();
+  } else chatHandleErr(r.body);
   clearTimeout(chatPollT); chatPollT = setTimeout(chatPoll, 15000);
 }
 function chatHandleErr(m) {
@@ -2231,11 +2269,46 @@ async function chatSend() {
   }
   chatBusy = false; const e = $('chatErr'); if (e) e.textContent = chatErr; chatQuotaPaint();
 }
+async function chatLike(id) {
+  const m = chatMsgs.find(x => x.id === id); if (!m) return;
+  m.liked = !m.liked;
+  m.likes = Math.max(0, (Number(m.likes) || 0) + (m.liked ? 1 : -1));
+  chatDraw(false);
+  if (chatWs && chatReady && chatWs.readyState === 1) {
+    try { chatWs.send(JSON.stringify({ t: 'like', id })); return; } catch (_) {}
+  }
+  const r = await chatApi('/v1/like', 'POST', { id });
+  if (r.ok) { m.likes = r.body.likes; m.liked = !!r.body.liked; chatDraw(false); }
+  else {
+    m.liked = !m.liked;
+    m.likes = Math.max(0, (Number(m.likes) || 0) + (m.liked ? 1 : -1));
+    chatDraw(false);
+    chatHandleErr(r.body);
+  }
+}
 async function chatSetNick() {
   const inp = $('nickInput'); if (!inp) return;
   const r = await chatApi('/v1/nick', 'POST', { nick: inp.value });
   if (r.ok) { chatMe = r.body.me; state.chat.nick = chatMe.nick; chatErr = ''; save(); chatPaint(); if (!chatWs && !chatPollT) chatConnect(); }
   else { chatErr = chatText(r.body.error); const e = $('chatErr'); if (e) e.textContent = chatErr; }
+}
+async function chatGenLinkCode() {
+  chatErr = '';
+  const r = await chatApi('/v1/link-code', 'POST', {});
+  if (r.ok) { chatLinkCode = r.body.code || ''; chatPaint(); render(); }
+  else { chatHandleErr(r.body); }
+}
+async function chatRedeemLinkCode() {
+  const inp = $('linkCodeInput'); if (!inp) return;
+  const code = inp.value.trim().toUpperCase();
+  if (!code) { chatErr = chatText('bad_code'); const e = $('chatErr'); if (e) e.textContent = chatErr; return; }
+  const r = await chatApi('/v1/link-redeem', 'POST', { code }, true);
+  if (r.ok) {
+    state.chat.token = r.body.token; state.chat.consent = true; chatMe = r.body.me; state.chat.nick = chatMe.nick || '';
+    chatErr = ''; save(); chatStart(); render();
+  } else {
+    chatErr = chatText(r.body.error); const e = $('chatErr'); if (e) e.textContent = chatErr;
+  }
 }
 async function chatReport(id) {
   const r = await chatApi('/v1/report', 'POST', { id });
@@ -2245,7 +2318,7 @@ async function chatReport(id) {
 async function chatForget() {
   chatStop();
   if (state.chat.token || TGM) await chatApi('/v1/forget', 'POST', {});
-  state.chat = { consent: false, token: '', nick: '' }; chatMe = null; chatMsgs = []; chatErr = ''; save(); render();
+  state.chat = { consent: false, token: '', nick: '' }; chatMe = null; chatMsgs = []; chatLinkCode = ''; chatErr = ''; save(); render();
 }
 function chatPaint() { if (tab === 'chat' && $('main')) { const k = $('main').scrollTop; $('main').innerHTML = viewChat(); $('main').scrollTop = k; chatAfter(); } }
 function chatAfter() { const ta = $('chatInput'); if (ta) ta.value = chatDraft; chatDraw(true); chatCountPaint(); chatQuotaPaint(); }
@@ -2260,25 +2333,43 @@ function chatDraw(stick) {
   const l = $('chatList'); if (!l) return;
   const near = l.scrollHeight - l.scrollTop - l.clientHeight < 80;
   l.innerHTML = chatMsgs.length ? chatMsgs.map(m => {
-    const mine = chatMe && m.nick === chatMe.nick;
-    return '<div class="cm' + (mine ? ' mine' : '') + '"><div class="ch"><b>' + esc(m.nick) + '</b><span>' + faDigits(pf(new Date(m.ts), { hour: '2-digit', minute: '2-digit' }) || '') + '</span>' + (mine ? '' : '<button class="flag" type="button" data-chatreport="' + m.id + '" aria-label="گزارش پیام">گزارش</button>') + '</div><div>' + esc(m.text) + '</div></div>';
+    const mine = chatMe && !m.isAdmin && m.nick === chatMe.nick;
+    const heart = '<svg viewBox="0 0 24 24" fill="' + (m.liked ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.35-9.2-8.4C1.2 9.15 2.7 5.5 6.2 5.1c2-.23 3.7.72 4.8 2.2 1.1-1.48 2.8-2.43 4.8-2.2 3.5.4 5 4.05 3.4 7-2.2 4.05-9.2 8.4-9.2 8.4z"/></svg>';
+    const likeCnt = m.likes ? '<span>' + faDigits(String(m.likes)) + '</span>' : '';
+    return '<div class="cm' + (mine ? ' mine' : '') + (m.isAdmin ? ' admin-msg' : '') + '">' +
+      '<div class="ch"><b>' + esc(m.nick) + '</b>' + (m.isAdmin ? '<span class="cbadge">مدیریت</span>' : '') + '<span>' + faDigits(pf(new Date(m.ts), { hour: '2-digit', minute: '2-digit' }) || '') + '</span></div>' +
+      '<div>' + esc(m.text) + '</div>' +
+      '<div class="cfoot"><button class="clike' + (m.liked ? ' liked' : '') + '" type="button" data-chatlike="' + m.id + '" aria-label="لایک پیام">' + heart + likeCnt + '</button>' + (mine || m.isAdmin ? '' : '<button class="flag" type="button" data-chatreport="' + m.id + '" aria-label="گزارش پیام">گزارش</button>') + '</div>' +
+    '</div>';
   }).join('') : '<div class="cempty">هنوز پیامی نیست. اولین نفر باشید.<br>پیام‌ها ۲۴ ساعت بعد پاک می‌شوند.</div>';
   if (stick && (near || chatMsgs.length < 3)) l.scrollTop = l.scrollHeight;
 }
 function viewChat() {
   if (!chatUnlocked()) return '<section class="card sec"><h2>چت دانشجوها</h2><p>چت فقط برای دانشجوهای دانشگاه است و بعد از اولین به‌روزرسانی موفق سایت رزرو غذا باز می‌شود.</p><button class="btn" type="button" data-tab-go="settings">رفتن به تنظیمات</button></section>';
+  if (WEB && !TGM && !state.chat.token) {
+    return '<section class="card sec"><h2>اتصال یکپارچه چت</h2>' +
+      '<p>برای اینکه در گوشی، دسکتاپ و وب دقیقاً یک نام مستعار ثابت داشته باشید، چت از طریق حساب تلگرام شما همگام می‌شود.</p>' +
+      '<a class="btn" href="https://t.me/polycobs_bot" target="_blank" rel="noopener">باز کردن در تلگرام</a>' +
+      '<div style="border-top:1px solid var(--line);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:8px">' +
+        '<p style="margin:0;font-size:13px">یا در مینی‌اپ تلگرام داخل بخش تنظیمات/چت دکمهٔ «کد اتصال مرورگر» را بزنید و کد ۶ رقمی را اینجا وارد کنید:</p>' +
+        '<input id="linkCodeInput" maxlength="6" dir="ltr" autocomplete="off" placeholder="کد ۶ رقمی (مثلاً AB3X9K)" style="text-align:center;letter-spacing:3px;font-weight:700">' +
+        '<div class="cerr" id="chatErr">' + esc(chatErr) + '</div>' +
+        '<button class="btn ghost" type="button" data-chat="redeem">اتصال این مرورگر به اکانت من</button>' +
+      '</div></section>';
+  }
   if (!state.chat.consent) return '<section class="card sec"><h2>قبل از ورود به چت</h2><ul class="plist2">' +
-    '<li>با یک <b>نام مستعار</b> حرف می‌زنید. نام، شمارهٔ دانشجویی و رمز شما هرگز به چت نمی‌رسد.</li>' +
-    (TGM ? '<li>سرور هویت شما را از تلگرام تأیید می‌کند، ولی شناسهٔ تلگرام، نام و یوزرنیم شما را ذخیره نمی‌کند؛ فقط یک «اثر انگشت» یک‌طرفه که برگشت‌پذیر نیست.</li>' : '<li>سرور فقط یک شناسهٔ تصادفی دستگاه، نوع دستگاه و نام مستعار شما را نگه می‌دارد.</li>') +
-    '<li>هر پیام ۲۴ ساعت بعد پاک می‌شود. هر دستگاه روزی ۱۰۰ نویسه می‌تواند بنویسد. لینک و آیدی ممنوع است.</li>' +
-    '<li>هر وقت خواستید در تنظیمات «پاک کردن شناسهٔ چت» را بزنید تا دستگاه و پیام‌هایتان از سرور پاک شود.</li></ul>' +
+    '<li>با یک <b>نام مستعار یکتا</b> حرف می‌زنید. نام مستعار فقط یک‌بار انتخاب می‌شود و در همهٔ دستگاه‌های شما ثابت می‌ماند.</li>' +
+    '<li>نام، شمارهٔ دانشجویی و رمز شما هرگز به چت نمی‌رسد. سرور فقط یک اثر انگشت یک‌طرفه را برای همگام‌سازی اکانت بین دستگاه‌ها نگه می‌دارد.</li>' +
+    '<li>هر پیام ۲۴ ساعت بعد پاک می‌شود. هر اکانت روزی ۱۰۰ نویسه می‌تواند بنویسد. لینک و آیدی ممنوع است.</li>' +
+    '<li>هر وقت خواستید در تنظیمات «پاک کردن شناسهٔ چت» را بزنید تا اکانت و پیام‌هایتان از سرور پاک شود.</li></ul>' +
     '<button class="btn" type="button" data-chat="consent">می‌پذیرم و وارد می‌شوم</button></section>';
   if ((!TGM && !state.chat.token) || !chatMe) return '<section class="card sec"><h2>چت دانشجوها</h2><p id="chatStatus">' + (chatErr ? esc(chatErr) : 'در حال اتصال…') + '</p>' + (chatErr ? '<button class="btn" type="button" data-chat="retry">تلاش دوباره</button>' : '') + '</section>';
-  if (!chatMe.nick) return '<section class="card sec"><h2>نام مستعار</h2><p>این نام برای همه دیده می‌شود. می‌تواند هر چیزی باشد، به‌جز نام و شمارهٔ دانشجویی خودتان.</p>' +
-    '<input id="nickInput" maxlength="20" autocomplete="off" placeholder="مثلاً ستارهٔ شمالی" aria-label="نام مستعار"><div class="cerr" id="chatErr">' + esc(chatErr) + '</div><button class="btn" type="button" data-chat="nick">ثبت نام مستعار</button></section>';
+  if (!chatMe.nick) return '<section class="card sec"><h2>انتخاب نام مستعار دائمی</h2><p>این نام فقط یک‌بار ثبت می‌شود و در همهٔ دستگاه‌های شما یکسان خواهد بود. از نام واقعی یا شماره دانشجویی استفاده نکنید.</p>' +
+    '<input id="nickInput" maxlength="20" autocomplete="off" placeholder="مثلاً ستارهٔ شمالی" aria-label="نام مستعار"><div class="cerr" id="chatErr">' + esc(chatErr) + '</div><button class="btn" type="button" data-chat="nick">ثبت دائمی نام مستعار</button></section>';
   return '<section class="card chat"><div class="chead"><span>شما: <b>' + esc(chatMe.nick) + '</b></span><span id="chatQuota"></span></div><div class="clist" id="chatList" role="log" aria-live="polite"></div><div class="cerr" id="chatErr">' + esc(chatErr) + '</div>' +
     '<div class="cform"><textarea id="chatInput" rows="2" maxlength="100" placeholder="پیام شما (حداکثر ۱۰۰ نویسه)" aria-label="پیام"></textarea><button class="btn" id="chatSend" type="button" disabled>ارسال</button></div><div class="ccount" id="chatCount"></div></section>' +
-    '<p class="cnote">پیام‌ها ۲۴ ساعت بعد پاک می‌شوند. فقط با نام مستعار دیده می‌شوید.</p>';
+    (TGM ? '<div class="link-box"><span style="font-size:12px;color:var(--muted)">' + (chatLinkCode ? 'کد اتصال مرورگر (۱۰ دقیقه اعتبار):' : 'می‌خواهید همین اکانت را در مرورگر وب باز کنید؟') + '</span>' + (chatLinkCode ? '<strong class="link-code">' + esc(chatLinkCode) + '</strong>' : '') + '<button class="btn ghost sm" type="button" data-chat="linkcode">' + (chatLinkCode ? 'کد جدید' : 'ساخت کد اتصال مرورگر') + '</button></div>' : '') +
+    '<p class="cnote">پیام‌ها ۲۴ ساعت بعد پاک می‌شوند. نام مستعار شما در همهٔ دستگاه‌ها یکسان است.</p>';
 }
 
 const credCapable = () => NATIVE && !WEB && typeof Native.armCapture === 'function';
@@ -2379,7 +2470,7 @@ function viewSettings() {
     '<label class="pl" for="pl' + i + '"><input id="pl' + i + '" type="checkbox" data-place="' + p.id + '"' + (state.places.includes(p.id) ? ' checked' : '') + '><span>' + esc(p.name) + ' <small>(' + TYPES[p.type] + ')</small></span></label>').join('');
 
   return setupHero + emeraldBanner + syncServerCard + foodCard + lmsCard + libCard +
-    ((state.chat && state.chat.token) || (TGM && state.chat && state.chat.consent) ? '<section class="card sec"><h2>چت</h2><p>نام مستعار: ' + esc(state.chat.nick || '—') + '. با «پاک کردن شناسهٔ چت»، این دستگاه و همهٔ پیام‌هایش از سرور پاک می‌شود.</p><button class="btn danger" type="button" data-chat="forget">پاک کردن شناسهٔ چت</button></section>' : '') +
+    ((state.chat && state.chat.token) || (TGM && state.chat && state.chat.consent) ? '<section class="card sec"><h2>چت</h2><p>نام مستعار: <b>' + esc((chatMe && chatMe.nick) || state.chat.nick || '—') + '</b> (یکتا برای همهٔ دستگاه‌های این اکانت). با «پاک کردن شناسهٔ چت»، این اکانت و همهٔ پیام‌هایش از سرور پاک می‌شود.</p>' + (chatLinkCode ? '<div class="link-box"><span>کد اتصال مرورگر:</span><strong class="link-code">' + esc(chatLinkCode) + '</strong></div>' : '') + '<div class="btnrow">' + (TGM ? '<button class="btn ghost sm" type="button" data-chat="linkcode">ساخت کد اتصال مرورگر</button>' : '') + '<button class="btn danger sm" type="button" data-chat="forget">پاک کردن شناسهٔ چت</button></div></section>' : '') +
     '<section class="card sec"><h2>ظاهر برنامه</h2><div class="seg seg3" role="group" aria-label="تم برنامه">' +
     [['dark', 'تیره'], ['light', 'روشن'], ['system', 'سیستم']].map(x => '<button type="button" data-theme-set="' + x[0] + '" aria-pressed="' + (state.theme === x[0]) + '">' + x[1] + '</button>').join('') + '</div></section>' +
     '<section class="card sec"><h2>مکان‌ها و سلف‌ها</h2><p>فقط مکان‌های انتخاب‌شده از سایت خوانده می‌شوند.</p><div class="plist">' + places + '</div></section>' +
@@ -2829,9 +2920,12 @@ document.addEventListener('click', e => {
     if (a === 'consent') { state.chat.consent = true; save(); render(); }
     else if (a === 'retry') { chatErr = ''; chatStop(); render(); }
     else if (a === 'nick') chatSetNick();
+    else if (a === 'linkcode') chatGenLinkCode();
+    else if (a === 'redeem') chatRedeemLinkCode();
     else if (a === 'forget') chatForget();
     return;
   }
+  if ((x = q('[data-chatlike]'))) { chatLike(Number(x.dataset.chatlike)); return; }
   if ((x = q('[data-chatreport]'))) { chatReport(Number(x.dataset.chatreport)); return; }
   if (q('#chatSend')) { chatSend(); return; }
   if (q('#themeBtn')) { state.theme = effectiveDark() ? 'light' : 'dark'; save(); applyTheme(); render(); return; }
@@ -3007,6 +3101,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeSheet();
   if (e.key === 'Enter' && !e.shiftKey && e.target && e.target.id === 'chatInput') { e.preventDefault(); chatSend(); }
   if (e.key === 'Enter' && e.target && e.target.id === 'nickInput') { e.preventDefault(); chatSetNick(); }
+  if (e.key === 'Enter' && e.target && e.target.id === 'linkCodeInput') { e.preventDefault(); chatRedeemLinkCode(); }
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (chatOn) chatStop(); }
