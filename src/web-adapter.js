@@ -10,13 +10,65 @@
   var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var android = /Android/i.test(ua);
 
-  // ---- Telegram Mini App integration
-  var TGW = null;
-  try {
-    if (window.Telegram && Telegram.WebApp && typeof Telegram.WebApp.initData === 'string' && Telegram.WebApp.initData.length > 20) {
-      TGW = Telegram.WebApp;
+  // ---- Telegram Mini App integration (with hash/sessionStorage fallback when telegram.org is blocked)
+  var TG_SS_KEY = 'aw_tg_init_v1';
+  function parseHashParams(h) {
+    var out = {};
+    var raw = String(h || '').replace(/^#/, '');
+    if (!raw) return out;
+    raw.split('&').forEach(function (part) {
+      if (!part) return;
+      var idx = part.indexOf('=');
+      var k = idx < 0 ? part : part.slice(0, idx);
+      var v = idx < 0 ? '' : part.slice(idx + 1);
+      try { k = decodeURIComponent(k); } catch (e) {}
+      try { v = decodeURIComponent(v); } catch (e) {}
+      out[k] = v;
+    });
+    return out;
+  }
+  function liveTg() {
+    try {
+      if (window.Telegram && Telegram.WebApp && typeof Telegram.WebApp.initData === 'string' && Telegram.WebApp.initData.length > 20) {
+        return Telegram.WebApp;
+      }
+    } catch (e) {}
+    return null;
+  }
+  var tgFallback = null;
+  (function initTgFallback() {
+    var hp = {};
+    try { hp = parseHashParams(location.hash); } catch (e) {}
+    if (typeof hp.tgWebAppData === 'string' && hp.tgWebAppData.length > 20) {
+      tgFallback = {
+        initData: hp.tgWebAppData,
+        version: String(hp.tgWebAppVersion || ''),
+        platform: String(hp.tgWebAppPlatform || ''),
+        themeParams: null
+      };
+      try { if (hp.tgWebAppThemeParams) tgFallback.themeParams = JSON.parse(hp.tgWebAppThemeParams); } catch (e) {}
+      try { sessionStorage.setItem(TG_SS_KEY, JSON.stringify(tgFallback)); } catch (e) {}
+      return;
     }
-  } catch (e) {}
+    try {
+      var saved = JSON.parse(sessionStorage.getItem(TG_SS_KEY) || 'null');
+      if (saved && typeof saved.initData === 'string' && saved.initData.length > 20) { tgFallback = saved; return; }
+    } catch (e) {}
+    try {
+      var official = JSON.parse(sessionStorage.getItem('__telegram__initParams') || 'null');
+      if (official && typeof official.tgWebAppData === 'string' && official.tgWebAppData.length > 20) {
+        var tp = null;
+        try { if (official.tgWebAppThemeParams) tp = JSON.parse(official.tgWebAppThemeParams); } catch (e) {}
+        tgFallback = {
+          initData: official.tgWebAppData,
+          version: String(official.tgWebAppVersion || ''),
+          platform: String(official.tgWebAppPlatform || ''),
+          themeParams: tp
+        };
+      }
+    } catch (e) {}
+  })();
+  var TGW = liveTg();
   if (TGW) {
     try {
       TGW.ready();
@@ -25,11 +77,19 @@
         TGW.disableVerticalSwipes();
       }
     } catch (e) {}
+  } else if (tgFallback) {
+    try {
+      if (window.TelegramWebviewProxy && TelegramWebviewProxy.postEvent) {
+        TelegramWebviewProxy.postEvent('web_app_ready', '');
+        TelegramWebviewProxy.postEvent('web_app_expand', '');
+      }
+    } catch (e) {}
   }
+  var hasTg = !!(TGW || tgFallback);
 
   // ---- Browser tab paired with a Telegram Mini App (...#tg=<pair.p>.<pair.k>)
   var PAIR_KEY = 'aw-pair', pairedNow = false;
-  if (!TGW && window.AwRelay) {
+  if (!hasTg && window.AwRelay) {
     var fp = window.AwRelay.parseFragment(location.hash);
     if (fp) {
       try { localStorage.setItem(PAIR_KEY, JSON.stringify(fp)); pairedNow = true; } catch (e) {}
@@ -95,23 +155,41 @@
       try { localStorage.setItem(KEY, String(s)); } catch (e) {}
       if (pendingPush) { clearTimeout(pushT); pushT = setTimeout(function () { pendingPush = false; pushNow(); }, 700); }
     },
-    version: function () { return '1.0 (' + (TGW ? 'tg' : 'web') + ')'; },
-    platform: function () { return TGW ? (TGW.platform === 'ios' ? 'ios' : 'android') : (ios ? 'ios' : 'android'); },
+    version: function () { return '1.0 (' + ((liveTg() || tgFallback) ? 'tg' : 'web') + ')'; },
+    platform: function () {
+      var w = liveTg() || tgFallback;
+      return w && w.platform ? (w.platform === 'ios' ? 'ios' : 'android') : (ios ? 'ios' : 'android');
+    },
     deviceKind: function () { return ios ? 'ios' : android ? 'android' : 'desktop'; },
-    tg: !!TGW,
-    tgInit: function () { return TGW ? TGW.initData : ''; },
-    tgMeta: function () { return TGW ? { platform: String(TGW.platform || 'tg'), os: 'TG ' + String(TGW.version || ''), app: '1.0' } : null; },
-    tgDark: function () { return !!TGW && TGW.colorScheme === 'dark'; },
-    tgOpenLink: function (u) { try { TGW.openLink(String(u)); return true; } catch (e) { return false; } },
+    tg: hasTg,
+    tgInit: function () { var w = liveTg(); return w ? w.initData : (tgFallback ? tgFallback.initData : ''); },
+    tgMeta: function () { var w = liveTg() || tgFallback; return w ? { platform: String(w.platform || 'tg'), os: 'TG ' + String(w.version || ''), app: '1.0' } : null; },
+    tgDark: function () {
+      var w = liveTg();
+      if (w) return w.colorScheme === 'dark';
+      if (!tgFallback) return false;
+      var bg = tgFallback.themeParams && tgFallback.themeParams.bg_color;
+      if (typeof bg === 'string' && /^#[0-9a-f]{6}$/i.test(bg)) {
+        var r = parseInt(bg.slice(1, 3), 16), g = parseInt(bg.slice(3, 5), 16), b = parseInt(bg.slice(5, 7), 16);
+        return (r * 299 + g * 587 + b * 114) / 1000 < 128;
+      }
+      try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; }
+    },
+    tgOpenLink: function (u) {
+      var w = liveTg();
+      if (w && w.openLink) { try { w.openLink(String(u)); return true; } catch (e) {} }
+      try { return !!window.open(String(u), '_blank'); } catch (e) { return false; }
+    },
     tgHaptic: function (kind) {
       try {
-        if (TGW && TGW.HapticFeedback) {
-          if (kind === 'success' || kind === 'error' || kind === 'warning') TGW.HapticFeedback.notificationOccurred(kind);
-          else TGW.HapticFeedback.impactOccurred('light');
+        var w = liveTg();
+        if (w && w.HapticFeedback) {
+          if (kind === 'success' || kind === 'error' || kind === 'warning') w.HapticFeedback.notificationOccurred(kind);
+          else w.HapticFeedback.impactOccurred('light');
         }
       } catch (e) {}
     },
-    tgPaired: function () { return !TGW && !!getPair(); },
+    tgPaired: function () { return !hasTg && !!getPair(); },
     tgJustPaired: function () { var v = pairedNow; pairedNow = false; return v; },
     tgUnpair: function () { try { localStorage.removeItem(PAIR_KEY); } catch (e) {} },
     setTheme: function (dark) {
@@ -120,10 +198,11 @@
         var bar = dark ? '#151620' : '#ffffff';
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', bg);
-        if (TGW) {
-          if (TGW.setHeaderColor) TGW.setHeaderColor(bg);
-          if (TGW.setBackgroundColor) TGW.setBackgroundColor(bg);
-          if (TGW.setBottomBarColor) TGW.setBottomBarColor(bar);
+        var w = liveTg();
+        if (w) {
+          if (w.setHeaderColor) w.setHeaderColor(bg);
+          if (w.setBackgroundColor) w.setBackgroundColor(bg);
+          if (w.setBottomBarColor) w.setBottomBarColor(bar);
         }
       } catch (e) {}
     },

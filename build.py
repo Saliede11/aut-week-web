@@ -72,7 +72,7 @@ extra = (
     '<link rel="apple-touch-icon" href="icons/icon-180.png">\n'
     '<meta name="theme-color" content="#0a0b10">\n'
     '<script>window.__SYNC_URL=%s;</script>\n'
-    '<script>if(/tgWebApp(Data|Version|Platform)=/.test(location.hash)||window.TelegramWebviewProxy){document.write(\'<script src="https://telegram.org/js/telegram-web-app.js"><\\/script>\')}</script>\n'
+    '<script>if(/tgWebApp(Data|Version|Platform)=/.test(location.hash)||window.TelegramWebviewProxy){var s=document.createElement(\'script\');s.async=true;s.src=\'https://telegram.org/js/telegram-web-app.js\';s.onload=function(){try{if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();if(Telegram.WebApp.isVersionAtLeast&&Telegram.WebApp.isVersionAtLeast(\'7.7\')&&Telegram.WebApp.disableVerticalSwipes)Telegram.WebApp.disableVerticalSwipes();}}catch(e){}};document.head.appendChild(s)}</script>\n'
     '<script src="relay.js?v=%s"></script>\n'
     '<script src="web-adapter.js?v=%s"></script>\n'
 ) % (bridge_name, sri, json.dumps(sync_url), asset_ver, asset_ver)

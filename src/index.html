@@ -1787,7 +1787,10 @@ try {
     if (typeof state.syncUrl !== 'string') state.syncUrl = '';
   }
 } catch (e) {}
-const getSyncUrl = () => String(window.__SYNC_URL || state.syncUrl || '').trim().replace(/\/+$/, '');
+const REMOTE_SYNC_KEY = 'aw-remote-sync-url';
+let remoteSyncUrl = '';
+try { remoteSyncUrl = String(localStorage.getItem(REMOTE_SYNC_KEY) || '').trim().replace(/\/+$/, ''); } catch (e) {}
+const getSyncUrl = () => String(remoteSyncUrl || window.__SYNC_URL || state.syncUrl || '').trim().replace(/\/+$/, '');
 const hasDirectSync = () => !!(WEB && getSyncUrl());
 function save() { try { const s = JSON.stringify(state); if (NATIVE) Native.setState(s); else localStorage.setItem(KEY, s); } catch (e) {} }
 function addLog(msg) {
@@ -2696,13 +2699,13 @@ function viewSettings() {
 
   const syncServerCard = WEB ? ('<section class="card sec">' +
     '<div class="portal-head"><span class="step-num' + (srvUrl ? ' ok' : '') + '">' + (srvUrl ? '✓' : '⚡') + '</span>' +
-      '<div><h2>سرور همگام‌سازی مستقیم</h2><p style="margin:0">' + (srvUrl ? 'متصل و آماده دریافت خودکار' : 'در انتظار تنظیم آدرس سرور') + '</p></div>' +
+      '<div><h2>سرور همگام‌سازی مستقیم</h2><p style="margin:0">' + (srvUrl ? (remoteSyncUrl ? 'تنظیم‌شده خودکار توسط مدیریت · آماده دریافت' : 'متصل و آماده دریافت خودکار') : 'در انتظار تنظیم آدرس سرور') + '</p></div>' +
       '<span class="badge' + (srvUrl ? ' ok' : '') + '">' + (srvUrl ? 'فعال' : 'تنظیم نشده') + '</span>' +
     '</div>' +
     (srvUrl
       ? '<div class="btnrow"><button class="btn sm" id="syncAllDirect" type="button">همگام‌سازی خودکار همه</button><button class="btn danger sm" id="vaultForget" type="button">' + (vaultForgetArmed ? 'مطمئنید؟ دوباره بزنید' : 'حذف اطلاعات من از سرور') + '</button></div>'
-      : '<p>برای فعال‌سازی اتصال مستقیم بدون میان‌بر، آدرس سرور همگام‌سازی را در گیت‌هاب (<b>SYNC_API_URL</b>) یا همین پایین وارد کنید.</p>') +
-    (!window.__SYNC_URL ? '<details' + (srvUrl ? '' : ' open') + '><summary>تنظیم آدرس سرور همگام‌سازی (مخصوص سازنده)</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><input id="srvUrlInput" dir="ltr" type="url" placeholder="https://sync.yourdomain.ir" value="' + esc(state.syncUrl || '') + '" aria-label="آدرس سرور همگام‌سازی"><div class="btnrow"><button class="btn sm" id="srvUrlSave" type="button">ذخیره آدرس سرور</button><button class="btn ghost sm" id="openLegacyGuide" type="button">روش جایگزین (میان‌بر)</button></div></div></details>' : '<details><summary>روش جایگزین بدون سرور (میان‌بر مرورگر)</summary><p style="margin:8px 0">در صورت تمایل به روش دستی بدون ورود اطلاعات در سرور، از دکمه زیر استفاده کنید.</p><button class="btn ghost sm" id="openLegacyGuide" type="button">باز کردن راهنمای میان‌بر مرورگر</button></details>') +
+      : '<p>در حال حاضر آدرس سرور همگام‌سازی توسط مدیریت فعال نشده است. می‌توانید آدرس را دستی وارد کنید یا از روش میان‌بر استفاده نمایید.</p>') +
+    (!window.__SYNC_URL && !remoteSyncUrl ? '<details' + (srvUrl ? '' : ' open') + '><summary>تنظیم آدرس سرور همگام‌سازی (مخصوص سازنده)</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><input id="srvUrlInput" dir="ltr" type="url" placeholder="https://sync.yourdomain.ir" value="' + esc(state.syncUrl || '') + '" aria-label="آدرس سرور همگام‌سازی"><div class="btnrow"><button class="btn sm" id="srvUrlSave" type="button">ذخیره آدرس سرور</button><button class="btn ghost sm" id="openLegacyGuide" type="button">روش جایگزین (میان‌بر)</button></div></div></details>' : '<details><summary>روش جایگزین بدون سرور (میان‌بر مرورگر)</summary><p style="margin:8px 0">در صورت تمایل به روش دستی بدون ورود اطلاعات در سرور، از دکمه زیر استفاده کنید.</p><button class="btn ghost sm" id="openLegacyGuide" type="button">باز کردن راهنمای میان‌بر مرورگر</button></details>') +
   '</section>') : '';
 
   const foodCard = '<section class="card sec">' +
@@ -2904,8 +2907,48 @@ const TARGET_INFO = {
 };
 let vaultForgetArmed = null, directBusy = false;
 
-async function directApi(path, method, body) {
-  const base = getSyncUrl();
+const DIRECT_ERR = {
+  missing_tg_init: 'شناسهٔ تلگرام ارسال نشد. لطفاً برنامه را از دکمهٔ «باز کردن برنامه» داخل ربات تلگرام باز کنید.',
+  tg_expired: 'نشست تلگرام قدیمی شده است. مینی‌اپ را ببندید و دوباره از ربات باز کنید.',
+  bad_tg_signature: 'امضای تلگرام تأیید نشد. مینی‌اپ را ببندید و دوباره از ربات باز کنید.',
+  bad_tg_hash: 'امضای تلگرام ناقص است. برنامه را دوباره از ربات باز کنید.',
+  server_not_configured: 'سرور همگام‌سازی هنوز کامل تنظیم نشده است (BOT_TOKEN).'
+};
+let remoteSyncReq = null;
+async function refreshRemoteSyncUrl() {
+  if (!WEB) return false;
+  if (remoteSyncReq) return remoteSyncReq;
+  remoteSyncReq = (async () => {
+    const prev = getSyncUrl();
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const to = ctl ? setTimeout(() => ctl.abort(), 8000) : null;
+    try {
+      const r = await fetch(CHAT_URL + '/v1/config', { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
+      const j = await r.json().catch(() => null);
+      if (r.ok && j && typeof j.syncUrl === 'string') {
+        const next = j.syncUrl.trim().replace(/\/+$/, '');
+        remoteSyncUrl = next;
+        try {
+          if (next) localStorage.setItem(REMOTE_SYNC_KEY, next);
+          else localStorage.removeItem(REMOTE_SYNC_KEY);
+        } catch (e) {}
+        if (getSyncUrl() !== prev) { render(); return true; }
+      }
+    } catch (e) {} finally {
+      if (to) clearTimeout(to);
+      remoteSyncReq = null;
+    }
+    return false;
+  })();
+  return remoteSyncReq;
+}
+
+async function directApi(path, method, body, retried) {
+  let base = getSyncUrl();
+  if (!base && !retried) {
+    await refreshRemoteSyncUrl();
+    base = getSyncUrl();
+  }
   if (!base) return { ok: false, status: 'error', message: 'آدرس سرور همگام‌سازی هنوز تنظیم نشده است.' };
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
   const to = ctl ? setTimeout(() => ctl.abort(), 55000) : null;
@@ -2919,10 +2962,17 @@ async function directApi(path, method, body) {
       signal: ctl ? ctl.signal : undefined
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok && !j.status) return { ok: false, status: 'error', message: j.message || j.error || ('خطای سرور (' + r.status + ')') };
+    if (!r.ok && !j.status) {
+      const msg = j.message || DIRECT_ERR[j.error] || j.error || ('خطای سرور (' + r.status + ')');
+      return { ok: false, status: 'error', message: msg };
+    }
     return j;
   } catch (e) {
-    return { ok: false, status: 'error', message: 'اتصال به سرور همگام‌سازی برقرار نشد. اینترنت و آدرس سرور را بررسی کنید.' };
+    if (!retried) {
+      await refreshRemoteSyncUrl();
+      if (getSyncUrl() && getSyncUrl() !== base) return directApi(path, method, body, true);
+    }
+    return { ok: false, status: 'error', message: 'اتصال به سرور همگام‌سازی برقرار نشد. اینترنت و روشن بودن سرور را بررسی کنید.' };
   } finally {
     if (to) clearTimeout(to);
   }
@@ -3400,6 +3450,7 @@ document.addEventListener('visibilitychange', () => {
 applyTheme();
 if (sysDark && sysDark.addEventListener) sysDark.addEventListener('change', () => { if (state.theme === 'system') { applyTheme(); render(); } });
 render();
+if (WEB) refreshRemoteSyncUrl();
 try { if (document.fonts && document.fonts.load) document.fonts.load('700 16px Vazirmatn').then(f => { addLog('فونت وزیرمتن: ' + (f && f.length ? 'بارگذاری شد' : 'بارگذاری نشد')); save(); }).catch(() => {}); } catch (e) {}
 try { if (NATIVE) addLog('نسخه وب ' + Native.version()); } catch (e) {}
 if (WEB && Native.bridgeMode && Native.bridgeMode()) setTimeout(doSync, 60);
