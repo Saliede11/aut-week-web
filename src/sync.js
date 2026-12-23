@@ -5,7 +5,7 @@
 (function () {
   var BASE_PATHS = {
     groups: '/Reserves/GetRestaurantByPersonGroup',
-    current: '/Reserves/GetCurrentReservePage',
+    current: '/Reserves/GetReservePage',
     next: '/Reserves/GetNextReservePage'
   };
 
@@ -90,7 +90,7 @@
       var p = m[1];
       if (!/reserve|restaur|persongroup|week/i.test(p)) continue;
       if (/getrestaurantbypersongroup|restaurant.*group|group.*restaurant/i.test(p)) pushUnique(out.groups, p);
-      else if (/getcurrentreserve|current.*reserve|currentweek/i.test(p)) pushUnique(out.current, p);
+      else if (/get(current)?reservepage|current.*reserve|currentweek/i.test(p)) pushUnique(out.current, p);
       else if (/getnextreserve|next.*reserve|nextweek/i.test(p)) pushUnique(out.next, p);
       else if (/reserve/i.test(p)) pushUnique(out.other, p);
     }
@@ -101,7 +101,7 @@
     if (cachedEndpoints) return cachedEndpoints;
     var out = {
       groups: [BASE_PATHS.groups],
-      current: [BASE_PATHS.current],
+      current: [BASE_PATHS.current, '/Reserves/GetCurrentReservePage'],
       next: [BASE_PATHS.next],
       other: []
     };
@@ -109,10 +109,12 @@
     if (prefix) {
       pushUnique(out.groups, prefix + BASE_PATHS.groups);
       pushUnique(out.current, prefix + BASE_PATHS.current);
+      pushUnique(out.current, prefix + '/Reserves/GetCurrentReservePage');
       pushUnique(out.next, prefix + BASE_PATHS.next);
     }
     // Check alternate singular /Reserve/ path too
     pushUnique(out.groups, '/Reserve/GetRestaurantByPersonGroup');
+    pushUnique(out.current, '/Reserve/GetReservePage');
     pushUnique(out.current, '/Reserve/GetCurrentReservePage');
     pushUnique(out.next, '/Reserve/GetNextReservePage');
 
@@ -367,6 +369,223 @@
     return { dates: dates, start: dates ? dates[0] : '', items: items };
   }
 
+  function normMatch(s) {
+    return normFa(s)
+      .replace(/[-–—_\/\\()[\]{}:،,.!?]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function stripPlaceFillers(s) {
+    return normMatch(s)
+      .replace(/(?:^|\s)رستوران(?=\s|$)/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function readSelectOptions(sel) {
+    if (!sel) return [];
+    var out = [];
+    var opts = sel.options || sel.querySelectorAll('option') || [];
+    for (var i = 0; i < opts.length; i++) {
+      var o = opts[i];
+      var v = String(o.value == null ? '' : o.value).trim();
+      var t = clean(o.textContent || '');
+      if (!v || !t || /^انتخاب(\s|$)/.test(normFa(t))) continue;
+      out.push({ value: v, text: t, norm: normFa(t) });
+    }
+    return out;
+  }
+
+  function getPageSelects() {
+    var all = Array.prototype.slice.call(document.querySelectorAll('select'));
+    var groupSel = all.find(function (s) { return /persongroup|group/i.test((s.id || '') + ' ' + (s.name || '')); })
+      || all.find(function (s) {
+        return readSelectOptions(s).some(function (o) { return /(دانشجو|روزانه|خوابگاه|تغذیه|غذا|استخر|ورزش|باشگاه|بدنسازی)/.test(o.norm); });
+      }) || null;
+    var restSel = all.find(function (s) { return s !== groupSel && /rest|self|dining|place/i.test((s.id || '') + ' ' + (s.name || '')); })
+      || all.find(function (s) {
+        return s !== groupSel && readSelectOptions(s).some(function (o) { return /(پلی|سلف|کلین|استخر|بدنسازی|باشگاه|رستوران)/.test(o.norm); });
+      }) || null;
+    var walletSel = all.find(function (s) { return /ewallet|wallet/i.test((s.id || '') + ' ' + (s.name || '')); }) || null;
+    return { groupSel: groupSel, restSel: restSel, walletSel: walletSel };
+  }
+
+  function detectGenderHint(groups, places) {
+    var gText = (groups || []).map(function (g) { return g.norm || normFa(g.text); }).join(' ');
+    var pText = (places || []).map(function (p) { return normFa(p.name || ''); }).join(' ');
+    var all = gText + ' ' + pText;
+    var male = /(پسران|برادران)/.test(all);
+    var female = /(دختران|خواهران)/.test(all);
+    if (male && !female) return 'male';
+    if (female && !male) return 'female';
+    if (/(استخر پسران|بدنسازی پسران)/.test(gText)) return 'male';
+    if (/(استخر دختران|بدنسازی دختران)/.test(gText)) return 'female';
+    return '';
+  }
+
+  function orderGroupsForPlace(groups, place, selectedVal) {
+    var list = (groups || []).slice();
+    if (!list.length) return [];
+    var type = place && place.type;
+    var legacyVal = place && place.group != null ? String(place.group) : '';
+    var isSport = function (o) { return /(استخر|شنا|بدنسازی|باشگاه)/.test(o.norm); };
+    var isPool = function (o) { return /(استخر|شنا)/.test(o.norm); };
+    var isGym = function (o) { return /(بدنسازی|باشگاه|ورزش)/.test(o.norm) && !isPool(o); };
+    var isExtra = function (o) { return /(مکمل)/.test(o.norm); };
+
+    var filtered;
+    if (type === 'pool') {
+      filtered = list.filter(function (o) { return o.value === legacyVal || isPool(o); });
+    } else if (type === 'gym') {
+      filtered = list.filter(function (o) { return o.value === legacyVal || isGym(o); });
+    } else {
+      filtered = list.filter(function (o) { return o.value === legacyVal || !isSport(o); });
+    }
+    if (!filtered.length) filtered = list.slice();
+
+    filtered.sort(function (a, b) {
+      function rank(o) {
+        if (legacyVal && o.value === legacyVal) return 0;
+        if (type === 'food') {
+          if (isExtra(o)) return 4;
+          if (selectedVal && o.value === selectedVal) return 1;
+          if (/(دانشجو|روزانه|عادی|شبانه|خوابگاه|تغذیه)/.test(o.norm)) return 2;
+          return 3;
+        }
+        if (selectedVal && o.value === selectedVal) return 1;
+        return 2;
+      }
+      return rank(a) - rank(b);
+    });
+    return filtered;
+  }
+
+  function scoreRestaurantOption(opt, place, genderHint) {
+    if (!opt || !place) return -1;
+    var legacyVal = place.rest != null ? String(place.rest) : '';
+    if (legacyVal && opt.value === legacyVal) return 1000;
+
+    var oRaw = normMatch(opt.text || '');
+    var tRaw = normMatch(place.name || '');
+    if (!oRaw || !tRaw) return -1;
+
+    var oCore = stripPlaceFillers(opt.text || '');
+    var tCore = stripPlaceFillers(place.name || '');
+    if (oCore === tCore) return 900;
+
+    var oJoin = oCore.replace(/\s+/g, '');
+    var tJoin = tCore.replace(/\s+/g, '');
+    if (oJoin === tJoin) return 850;
+
+    var tHasMale = /(برادران|پسران)/.test(tCore);
+    var tHasFemale = /(خواهران|دختران)/.test(tCore);
+    var oHasMale = /(برادران|پسران)/.test(oCore);
+    var oHasFemale = /(خواهران|دختران)/.test(oCore);
+    if (tHasMale && oHasFemale && !oHasMale) return -1;
+    if (tHasFemale && oHasMale && !oHasFemale) return -1;
+
+    var tTakeaway = /بیرون/.test(tCore);
+    var oTakeaway = /بیرون/.test(oCore);
+    if (tTakeaway !== oTakeaway) return -1;
+
+    // Avoid matching پلی‌فود when looking specifically for سلف
+    if (/(?:^|\s)سلف(?:\s|$)/.test(tCore) && !/پلی/.test(tCore) && /پلی/.test(oCore)) return -1;
+
+    // Token matching (with compound-word fallback for پلی‌فود / بیرون‌بر / کلین‌فود / دیلی‌مارکت)
+    var tToks = tCore.split(' ').filter(function (w) { return w.length > 0; });
+    var oToks = oCore.split(' ').filter(function (w) { return w.length > 0; });
+    var matched = 0;
+    for (var i = 0; i < tToks.length; i++) {
+      var tk = tToks[i];
+      if (oToks.indexOf(tk) >= 0 || (tk.length >= 3 && oJoin.indexOf(tk) >= 0)) matched++;
+    }
+    var phraseHit = oCore.indexOf(tCore) >= 0 || oJoin.indexOf(tJoin) >= 0;
+    var ratio = tToks.length ? (matched / tToks.length) : 0;
+
+    // Distinct brand fallback (e.g., دیلی مارکت, کلانا, ناصرالاسلامی)
+    var brandHit = (/دیلی\s*مارکت/.test(tCore) && /دیلی\s*مارکت/.test(oCore))
+      || (/کلین\s*فود/.test(tCore) && /کلین\s*فود/.test(oCore))
+      || (/ناصرالاسلامی/.test(tCore) && /ناصرالاسلامی/.test(oCore));
+
+    if (!phraseHit && !brandHit && !(matched === tToks.length) && !(ratio >= 0.75 && matched >= 2)) {
+      return -1;
+    }
+
+    var score = Math.round(ratio * 100);
+    if (matched === tToks.length) score += 80;
+    if (phraseHit) score += 40;
+    if (brandHit) score += 30;
+    // Penalize numbered branch (e.g. "پلی فود برادران 2") when target has no number
+    var hasBranchNum = function (s) { return /(?:^|\s)(2|3|دو|سه)(?:\s|$)/.test(s); };
+    if (!hasBranchNum(tCore) && hasBranchNum(oCore)) score -= 35;
+    // Gender preference only when target doesn't specify gender
+    if (!tHasMale && !tHasFemale) {
+      if (genderHint === 'male') {
+        if (oHasMale) score += 25;
+        if (oHasFemale) score -= 25;
+      } else if (genderHint === 'female') {
+        if (oHasFemale) score += 25;
+        if (oHasMale) score -= 25;
+      }
+    }
+    // Prefer cleaner / shorter option name among ties
+    score -= Math.min(20, Math.floor(Math.max(0, oCore.length - tCore.length) / 6));
+    return score;
+  }
+
+  function matchRestaurantOption(opts, place, genderHint) {
+    var best = null, bestScore = -1;
+    for (var i = 0; i < (opts || []).length; i++) {
+      var sc = scoreRestaurantOption(opts[i], place, genderHint);
+      if (sc > bestScore) { bestScore = sc; best = opts[i]; }
+    }
+    return bestScore >= 0 ? best : null;
+  }
+
+  function parseRestOptions(raw) {
+    var out = [];
+    function push(v, t) {
+      var sv = String(v == null ? '' : v).trim();
+      var st = clean(t == null ? '' : t);
+      if (!sv || !st || /^انتخاب(\s|$)/.test(normFa(st))) return;
+      if (out.some(function (x) { return x.value === sv; })) return;
+      out.push({ value: sv, text: st, norm: normFa(st) });
+    }
+    if (!raw) return out;
+    var trimmed = String(raw).trim();
+    if (trimmed[0] === '{' || trimmed[0] === '[') {
+      try {
+        var json = JSON.parse(trimmed);
+        var arr = Array.isArray(json) ? json
+          : (json.data || json.list || json.items || json.restaurants || json.result || json.Data || json.List || null);
+        if (Array.isArray(arr)) {
+          arr.forEach(function (it) {
+            if (!it || typeof it !== 'object') return;
+            push(
+              it.Value != null ? it.Value : (it.value != null ? it.value : (it.Id != null ? it.Id : it.id)),
+              it.Text != null ? it.Text : (it.text != null ? it.text : (it.Name != null ? it.Name : (it.name != null ? it.name : it.Title)))
+            );
+          });
+          if (out.length) return out;
+        }
+        // Fallback: JSON wrapping HTML string
+        var htmlStr = null;
+        for (var k in json) {
+          if (typeof json[k] === 'string' && /<option/i.test(json[k])) { htmlStr = json[k]; break; }
+        }
+        if (htmlStr) raw = htmlStr;
+      } catch (e) {}
+    }
+    try {
+      var doc = new DOMParser().parseFromString('<select>' + raw + '</select>', 'text/html');
+      doc.querySelectorAll('option').forEach(function (o) {
+        push(o.getAttribute('value') != null ? o.getAttribute('value') : o.value, o.textContent);
+      });
+    } catch (e) {}
+    return out;
+  }
+
   function diagSnapshot() {
     var selects = [];
     document.querySelectorAll('select').forEach(function (s) {
@@ -386,12 +605,13 @@
       if (/^(javascript:#?|#)$/i.test(safeHref) && !el.getAttribute('onclick')) return;
       navLinks.push({ t: text, h: safeHref });
     });
-    var bodyTxt = snippet(document.body ? document.body.innerHTML : '').replace(/\d{5,}/g, '***').slice(0, 220);
+    var hasTbl = !!findReserveTable(document);
+    var bodyTxt = (hasTbl || selects.length > 0) ? '' : snippet(document.body ? document.body.innerHTML : '').replace(/\d{5,}/g, '***').slice(0, 220);
     var eps = cachedEndpoints || { groups: [], current: [], next: [], other: [] };
     return {
       path: location.pathname,
       title: clean(document.title || '').slice(0, 80),
-      hasTable: !!findReserveTable(document),
+      hasTable: hasTbl,
       tableClass: (findReserveTable(document) || {}).className || '',
       hasCsrf: !!csrfToken(),
       textSample: bodyTxt,
@@ -423,20 +643,68 @@
         var workingNext = eps.next.slice();
         var workingGroups = eps.groups.slice();
 
+        // Read dynamic tokens from /Reserves DOM (portal replaced numeric IDs with encrypted tokens)
+        var pageSels = getPageSelects();
+        var availableGroups = readSelectOptions(pageSels.groupSel);
+        var initGroupVal = pageSels.groupSel ? String(pageSels.groupSel.value || '') : '';
+        var walletVal = pageSels.walletSel ? String(pageSels.walletSel.value || '') : '';
+        var restCache = {};
+        if (initGroupVal && pageSels.restSel) {
+          var initRests = readSelectOptions(pageSels.restSel);
+          if (initRests.length) restCache[initGroupVal] = initRests;
+        }
+        var genderHint = detectGenderHint(availableGroups, places);
+
+        async function getRestsForGroup(groupVal) {
+          if (restCache[groupVal]) return restCache[groupVal];
+          var gr = await callWithFallback(workingGroups, { personGroupId: String(groupVal) });
+          workingGroups = [gr.path].concat(workingGroups.filter(function (x) { return x !== gr.path; }));
+          var parsed = parseRestOptions(gr.text);
+          restCache[groupVal] = parsed;
+          lastGroup = String(groupVal);
+          return parsed;
+        }
+
+        async function resolvePlaceTokens(p) {
+          if (!availableGroups.length) {
+            return { group: String(p.group), rest: String(p.rest), matched: false };
+          }
+          var candGroups = orderGroupsForPlace(availableGroups, p, initGroupVal);
+          for (var g = 0; g < candGroups.length; g++) {
+            var gv = candGroups[g].value;
+            var opts = [];
+            try { opts = await getRestsForGroup(gv); } catch (ge) {
+              if (String(ge && ge.message) === 'LOGIN') throw ge;
+              continue;
+            }
+            var hit = matchRestaurantOption(opts, p, genderHint);
+            if (hit) return { group: gv, rest: hit.value, matched: true, restText: hit.text };
+          }
+          return null;
+        }
+
         for (var i = 0; i < places.length; i++) {
           var p = places[i];
           window.__syncProg = p.name;
           try {
-            var base = { personGroupId: String(p.group), restId: String(p.rest), isKiosk: 'false' };
+            var resolved = await resolvePlaceTokens(p);
+            if (!resolved) {
+              res.errors.push(p.name + ': در منوی سایت پیدا نشد');
+              continue;
+            }
+            var base = { personGroupId: resolved.group, restId: resolved.rest, isKiosk: 'false' };
+            if (walletVal) base.eWalletId = walletVal;
             lastBase = base;
-            if (lastGroup !== p.group) {
+            if (!resolved.matched && lastGroup !== resolved.group) {
               try {
-                var gr = await callWithFallback(workingGroups, { personGroupId: String(p.group) });
+                var gr = await callWithFallback(workingGroups, { personGroupId: resolved.group });
                 workingGroups = [gr.path].concat(workingGroups.filter(function (x) { return x !== gr.path; }));
-                lastGroup = p.group;
+                lastGroup = resolved.group;
               } catch (ge) {
                 if (String(ge && ge.message) === 'LOGIN') throw ge;
               }
+            } else {
+              lastGroup = resolved.group;
             }
             var r0 = await callWithFallback(workingCurrent, base);
             workingCurrent = [r0.path].concat(workingCurrent.filter(function (x) { return x !== r0.path; }));
@@ -458,7 +726,6 @@
             } catch (e1) {
               res.errors.push(p.name + ' (هفته بعد): ' + String(e1 && e1.message ? e1.message : e1));
             }
-            lastGroup = p.group;
             res.places.push({ id: p.id, type: p.type, name: p.name, weeks: weeks });
           } catch (e) {
             var m = String(e && e.message ? e.message : e);
@@ -488,4 +755,8 @@
   window.__parseWeek = parseWeek;
   window.__foodDiag = diagSnapshot;
   window.__normFa = normFa;
+  window.__orderGroups = orderGroupsForPlace;
+  window.__matchRestaurant = matchRestaurantOption;
+  window.__detectGenderHint = detectGenderHint;
+  window.__parseRestOptions = parseRestOptions;
 })();
