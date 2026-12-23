@@ -2129,11 +2129,15 @@ function viewWeek() {
   window.__lmsWeek = wins;
   window.__dlWeek = dls;
 
+  const errBanner = (!busy && note)
+    ? '<div class="card sync"><span class="dot off"></span><span>' + esc(note) + '</span>' + (needLogin ? '<button type="button" class="chip" data-act="login">ورود دوباره</button>' : '') + '</div>'
+    : '';
+
   const emptyHint = (!state.imports.length && !state.personal.length)
     ? '<div class="card empty">برنامهٔ شما هنوز خالی است. می‌توانید همین الان با دکمه «+» برنامه شخصی اضافه کنید یا از بخش <b>تنظیمات</b> سایت دانشگاه را وصل کنید.</div>'
     : '';
 
-  return chatTicker + weekSwitch() + bento + chipsRow(all, nBook) + emptyHint +
+  return chatTicker + weekSwitch() + bento + chipsRow(all, nBook) + errBanner + emptyHint +
     '<div class="card week" style="--hh:' + HH + 'px"><div class="row week-top">' + head + '</div>' + dlRow + '<div class="row">' + body + '</div></div>';
 }
 
@@ -3065,6 +3069,12 @@ function handleDirectResult(target, res) {
 
 async function directStartSync(target, username, password, saveCredentials) {
   if (directBusy) return;
+  const places = target === 'food' ? activePlaces() : [];
+  if (target === 'food' && !places.length) {
+    note = 'حداقل یک مکان را در تنظیمات انتخاب کنید.';
+    render();
+    return;
+  }
   directBusy = true;
   if (target === 'food') { busy = true; progress = 'در حال اتصال مستقیم به سلف…'; }
   else if (target === 'lms') { lmsBusy = true; lmsProgress = 'در حال اتصال مستقیم به کورسز…'; }
@@ -3075,7 +3085,7 @@ async function directStartSync(target, username, password, saveCredentials) {
     username: username || '',
     password: password || '',
     saveCredentials: saveCredentials !== false,
-    places: target === 'food' ? activePlaces() : []
+    places
   });
   handleDirectResult(target, res);
 }
@@ -3196,8 +3206,8 @@ function doSync() {
   render(); Native.startSync(JSON.stringify(places));
 }
 function finishSync(data) {
-  busy = false; needLogin = false;
-  const imports = [], unknown = new Set();
+  busy = false;
+  const imports = [], unknown = new Set(), errs = data.errors || [];
   (data.places || []).forEach(p => {
     const weeks = { 0: [], 1: [] };
     (p.weeks || []).forEach(w => {
@@ -3206,11 +3216,21 @@ function finishSync(data) {
     });
     imports.push({ id: p.id, type: p.type, name: p.name, weeks });
   });
-  (data.errors || []).forEach(e => addLog(e));
+  errs.forEach(e => addLog(e));
   unknown.forEach(c => addLog('رنگ ناشناخته: ' + c));
+  const has403 = errs.some(e => /403/.test(e));
+  needLogin = !!data.authError;
+  if (!imports.length && errs.length) {
+    note = has403
+      ? 'سایت غذا دسترسی را رد کرد (HTTP 403). دوباره وارد شوید یا گزارش خطا را ببینید.'
+      : 'دریافت رزروهای غذا ناموفق بود. گزارش خطا را بررسی کنید.';
+    addLog('همگام‌سازی ناموفق بود؛ ' + (state.imports.length ? state.imports.length + ' مکان قبلی حفظ شد.' : 'موردی ذخیره نشد.'));
+    save(); render(); runNext();
+    return;
+  }
   state.imports = imports;
   state.lastSync = data.syncedAt || Date.now();
-  note = (data.errors || []).length ? 'بعضی مکان‌ها خوانده نشد' : '';
+  note = errs.length ? (has403 ? 'برخی مکان‌ها خطای ۴۰۳ دادند.' : 'بعضی مکان‌ها خوانده نشد') : '';
   const n = imports.reduce((a, p) => a + p.weeks[0].length + p.weeks[1].length, 0);
   addLog('به‌روزرسانی انجام شد: ' + imports.length + ' مکان، ' + n + ' رزرو');
   if (imports.length) state.connected = true;
