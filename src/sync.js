@@ -376,12 +376,26 @@
       });
       selects.push({ id: s.id || '', name: s.name || '', count: s.options ? s.options.length : opts.length, sample: opts.slice(0, 8) });
     });
+    var navLinks = [];
+    document.querySelectorAll('a[href], button[onclick], [data-url]').forEach(function (el) {
+      if (navLinks.length >= 25) return;
+      var href = el.getAttribute('href') || el.getAttribute('data-url') || el.getAttribute('onclick') || '';
+      var text = clean(el.textContent).replace(/\d{5,}/g, '***').slice(0, 40);
+      if (!href && !text) return;
+      var safeHref = href.split('?')[0].slice(0, 80);
+      if (/^(javascript:#?|#)$/i.test(safeHref) && !el.getAttribute('onclick')) return;
+      navLinks.push({ t: text, h: safeHref });
+    });
+    var bodyTxt = snippet(document.body ? document.body.innerHTML : '').replace(/\d{5,}/g, '***').slice(0, 220);
     var eps = cachedEndpoints || { groups: [], current: [], next: [], other: [] };
     return {
       path: location.pathname,
+      title: clean(document.title || '').slice(0, 80),
       hasTable: !!findReserveTable(document),
       tableClass: (findReserveTable(document) || {}).className || '',
       hasCsrf: !!csrfToken(),
+      textSample: bodyTxt,
+      navLinks: navLinks,
       selects: selects,
       discovered: {
         groups: eps.groups,
@@ -427,7 +441,7 @@
             var r0 = await callWithFallback(workingCurrent, base);
             workingCurrent = [r0.path].concat(workingCurrent.filter(function (x) { return x !== r0.path; }));
             var w0 = parseWeek(r0.text);
-            if (w0 === null) throw new Error('NOTABLE ' + clean(r0.text).slice(0, 160));
+            if (w0 === null) throw new Error('NOTABLE ' + snippet(r0.text));
             var weeks = [{ offset: 0, start: w0.start, items: w0.items }];
             if (!res.weekStart && w0.start) res.weekStart = w0.start;
             try {
