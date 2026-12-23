@@ -262,6 +262,17 @@
     });
     if (out.length !== 7) {
       out = [];
+      var td = doc.querySelector('#TopDateDiv');
+      if (td) {
+        var topDates = enDigits(td.textContent || '').match(/1[34]\d\d\/\d\d\/\d\d/g) || [];
+        for (var k = 0; k < topDates.length; k++) {
+          if (out.indexOf(topDates[k]) < 0) out.push(topDates[k]);
+          if (out.length === 7) break;
+        }
+      }
+    }
+    if (out.length !== 7) {
+      out = [];
       doc.querySelectorAll('.PhoneView .dayContainer .date').forEach(function (el) {
         var m = DATE_RE.exec(enDigits(el.textContent));
         if (m) out.push(m[0]);
