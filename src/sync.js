@@ -763,7 +763,112 @@
     })();
   };
 
+  function cleanFoodLabel(el) {
+    if (!el) return '';
+    var c = el.cloneNode(true);
+    if (c.querySelectorAll) {
+      c.querySelectorAll('span, label, input, button, i, small').forEach(function (x) { x.remove(); });
+    }
+    var name = clean(c.textContent || '')
+      .replace(/^\d+[\.\-\)\s]+/, '')
+      .replace(/\s*\([^)]*(?:ریال|تومان|موجودی|ظرفیت)[^)]*\)\s*/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!name) {
+      name = clean(el.textContent || '')
+        .replace(/[\d,،٬]+\s*(?:ریال|تومان)/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    if (!name || name.length < 2 || /^(انتخاب|خالی|-|—|ندارد|غیرفعال)$/.test(normFa(name))) return '';
+    return name.slice(0, 70);
+  }
+
+  function mealKind(label) {
+    var nl = normFa(label || '');
+    if (/ناهار|نهار/.test(nl)) return 'lunch';
+    if (/شام/.test(nl)) return 'dinner';
+    return '';
+  }
+
+  function parseMenu(text) {
+    var doc = new DOMParser().parseFromString(htmlOf(text), 'text/html');
+    var table = findReserveTable(doc);
+    var dates = weekDates(doc, table);
+    var dv = doc.querySelector('.DesktopView') || doc;
+    var entries = [];
+    var seen = {};
+    function addFood(date, dayIdx, kind, food) {
+      var fn = clean(food);
+      if (!fn || !kind) return;
+      var d = date || (dates && dates[dayIdx]) || '';
+      var key = d + '|' + dayIdx + '|' + kind + '|' + normFa(fn);
+      if (seen[key]) return;
+      seen[key] = true;
+      entries.push({ date: d, day: dayIdx, meal: kind, food: fn });
+    }
+
+    // Strategy 1: DesktopView .reserveFoodMeal / .WeekMeal blocks (ALL foods, checked or unchecked)
+    var mealEls = dv.querySelectorAll('.reserveFoodMeal .TimeMeal');
+    var blocks = dv.querySelectorAll('.WeekMeal');
+    if (mealEls.length && blocks.length === mealEls.length * 7) {
+      var names = [];
+      mealEls.forEach(function (e) { names.push(clean(e.textContent)); });
+      blocks.forEach(function (b, k) {
+        var dayIdx = k % 7;
+        var kind = mealKind(names[Math.floor(k / 7)]);
+        if (!kind) return;
+        var dm = DATE_RE.exec(enDigits((b.querySelector('#DateDiv, [id*="Date" i], .date') || {}).textContent || ''));
+        var date = dm ? dm[0] : (dates ? dates[dayIdx] : '');
+        b.querySelectorAll('.reserveFoodFoodDiv, label.reserveFoodCheckBox').forEach(function (node) {
+          var lab = node.classList && node.classList.contains('reserveFoodCheckBox')
+            ? node
+            : (node.querySelector ? (node.querySelector('label.reserveFoodCheckBox') || node.querySelector('label')) : null);
+          var f = cleanFoodLabel(lab || node);
+          if (f) addFood(date, dayIdx, kind, f);
+        });
+      });
+    }
+
+    // Strategy 2: Fallback .PhoneView day containers if DesktopView had nothing
+    if (!entries.length) {
+      var days = doc.querySelectorAll('.PhoneView .dayContainer');
+      days.forEach(function (dc, dayIdx) {
+        var dm = DATE_RE.exec(enDigits((dc.querySelector('.date') || {}).textContent || ''));
+        var date = dm ? dm[0] : (dates ? dates[dayIdx] : '');
+        dc.querySelectorAll('.reserveFoodMeal, [class*="meal" i]').forEach(function (mEl) {
+          var mTitle = (mEl.querySelector('.TimeMeal, h3, h4, strong, .title') || {}).textContent || mEl.textContent || '';
+          var kind = mealKind(mTitle);
+          if (!kind) return;
+          mEl.querySelectorAll('label.reserveFoodCheckBox, .reserveFoodFoodDiv label, label').forEach(function (lab) {
+            var f = cleanFoodLabel(lab);
+            if (f) addFood(date, dayIdx, kind, f);
+          });
+        });
+      });
+    }
+
+    // Group cleanly into { date, day, meal, foods[] }
+    var grouped = {};
+    var order = [];
+    entries.forEach(function (e) {
+      var k = e.date + '|' + e.day + '|' + e.meal;
+      if (!grouped[k]) {
+        grouped[k] = { date: e.date, day: e.day, meal: e.meal, foods: [] };
+        order.push(k);
+      }
+      grouped[k].foods.push(e.food);
+    });
+    return {
+      dates: dates || [],
+      start: dates && dates[0] ? dates[0] : (entries[0] ? entries[0].date : ''),
+      days: order.map(function (k) { return grouped[k]; }),
+      count: entries.length
+    };
+  }
+
   window.__parseWeek = parseWeek;
+  window.__parseMenu = parseMenu;
   window.__foodDiag = diagSnapshot;
   window.__normFa = normFa;
   window.__orderGroups = orderGroupsForPlace;
