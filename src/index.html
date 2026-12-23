@@ -1700,7 +1700,13 @@ function parseLabel(raw) {
 const STATUS_BY_COLOR = { blue: 'رزرو شده', orange: 'مصرف شده', green: 'مصرف نشده' };
 function statusOf(cls, tip) {
   const m = /background-([a-z]+)/i.exec(cls || '');
-  const color = m ? m[1].toLowerCase() : '';
+  let color = m ? m[1].toLowerCase() : '';
+  const tx = String(tip || '').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+  if (!STATUS_BY_COLOR[color]) {
+    if (/مصرف نشده|فراموش/.test(tx)) color = 'green';
+    else if (/مصرف شده|تحویل گرفته/.test(tx)) color = 'orange';
+    else if (/رزرو/.test(tx)) color = 'blue';
+  }
   return { color, status: STATUS_BY_COLOR[color] || tip || 'رزرو' };
 }
 function convertItem(it) {
